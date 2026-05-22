@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Weight{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h4 class="fw-bold mb-1">⚖️ Weight Tracker</h4>
+  <p class="small mb-3">Log and track your body weight</p>
+  {% if msg %}<div class="alert alert-success fw-semibold">{{ msg }}</div>{% endif %}
+  <div class="row g-3 mb-3">
+    <div class="col-4">
+      <div class="ff-stat">
+        <div class="fs-3">📉</div>
+        <div class="ff-sv text-primary">{% if entries %}{{ entries[0].kg }} kg{% else %}–{% endif %}</div>
+        <div class="ff-slbl">Current Weight</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="ff-stat">
+        <div class="fs-3">🎯</div>
+        <div class="ff-sv text-success">{{ total_lost }} kg</div>
+        <div class="ff-slbl">Change</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="ff-stat">
+        <div class="fs-3">📊</div>
+        <div class="ff-sv" style="color:#a855f7">{{ entries|length }}</div>
+        <div class="ff-slbl">Entries</div>
+      </div>
+    </div>
+  </div>
+  <div class="ff-card mb-3">
+    <div class="ff-ct">Log Today's Weight</div>
+    <form method="POST" class="d-flex gap-2">
+      <input type="number" step="0.1" name="kg" class="form-control ff-input"
+        placeholder="Enter weight in kg (e.g. 76.5)" required />
+      <button type="submit" class="btn ff-btn-primary px-4">Add</button>
+    </form>
+  </div>
+  <div class="ff-card">
+    <div class="ff-ct">Progress Chart</div><canvas id="weightChart" height="100"></canvas>
+  </div>
+  {% if entries %}
+  <div class="ff-card mt-3">
+    <div class="ff-ct">History</div>
+    <div class="table-responsive">
+      <table class="table table-sm" style="color:var(--txt)">
+        <thead>
+          <tr>
+            <th class="text-muted" style="border-color:var(--border)">Day</th>
+            <th class="text-muted" style="border-color:var(--border)">Weight (kg)</th>
+            <th class="text-muted" style="border-color:var(--border)">Date</th>
+          </tr>
+        </thead>
+        <tbody>{% for e in entries %}<tr style="border-color:var(--border)">
+            <td>{{ e.day_label }}</td>
+            <td class="fw-bold text-primary">{{ e.kg }}</td>
+            <td class="text-muted small">{{ e.logged_at.strftime('%d %b %Y, %H:%M') }}</td>
+          </tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const wL = {{ w_labels| tojson }}, wV = {{ w_vals | tojson }};
+  new Chart(document.getElementById('weightChart'), { type: 'line', data: { labels: wL, datasets: [{ label: 'Weight (kg)', data: wV, borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,.1)', borderWidth: 2.5, pointBackgroundColor: '#6366f1', pointRadius: 5, tension: 0.4, fill: true }] }, options: { plugins: { legend: { display: false }, tooltip: { backgroundColor: '#20242f', borderColor: '#2a2f3e', borderWidth: 1, titleColor: '#e2e8f0', bodyColor: '#e2e8f0' } }, scales: { x: { grid: { color: '#2a2f3e' }, ticks: { color: '#64748b', font: { size: 11, family: 'Poppins' } } }, y: { grid: { color: '#2a2f3e' }, ticks: { color: '#64748b', font: { size: 11, family: 'Poppins' } }, title: { display: true, text: 'kg', color: '#64748b' } } } } });
+</script>
+{% endblock %}

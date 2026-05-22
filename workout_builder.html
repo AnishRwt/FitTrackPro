@@ -1,0 +1,1239 @@
+{% extends "base.html" %}
+{% block title %}Workout Builder{% endblock %}
+{% block content %}
+<style>
+  /* ── PAGE LAYOUT ── */
+  .wb-hero {
+    background: linear-gradient(135deg, #0f0c29, #1a1040);
+    padding: 36px 20px 28px;
+    text-align: center;
+    border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wb-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(99, 102, 241, 0.18), transparent 65%);
+  }
+
+  .wb-hero-inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  .wb-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(34px, 7vw, 58px);
+    color: white;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .wb-title span {
+    color: #6366f1;
+  }
+
+  .wb-sub {
+    font-size: 13px;
+    color: #64748b;
+  }
+
+  /* ── TWO COL LAYOUT ── */
+  .wb-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 28px auto;
+    padding: 0 20px 40px;
+  }
+
+  @media (max-width: 768px) {
+    .wb-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ── BUILDER CARD ── */
+  .wb-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+
+  .wb-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--txt);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Plan name input */
+  .wb-name-input {
+    width: 100%;
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--txt);
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .wb-name-input:focus {
+    border-color: #6366f1;
+  }
+
+  .wb-name-input::placeholder {
+    color: #475569;
+  }
+
+  /* Category tabs */
+  .wb-cat-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .wb-cat-tab {
+    padding: 6px 14px;
+    border-radius: 7px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.18s;
+  }
+
+  .wb-cat-tab.active {
+    background: #6366f1;
+    color: white;
+    border-color: #6366f1;
+  }
+
+  .wb-cat-tab:hover:not(.active) {
+    border-color: #6366f1;
+    color: #6366f1;
+  }
+
+  /* Exercise pick grid */
+  .wb-ex-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .wb-ex-grid::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .wb-ex-grid::-webkit-scrollbar-track {
+    background: var(--card2);
+  }
+
+  .wb-ex-grid::-webkit-scrollbar-thumb {
+    background: #6366f1;
+    border-radius: 99px;
+  }
+
+  .wb-ex-pick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .wb-ex-pick:hover {
+    border-color: #6366f1;
+  }
+
+  .wb-ex-pick.added {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.08);
+  }
+
+  .wb-ex-pick-gif {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .wb-ex-pick-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .wb-ex-pick-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: white;
+  }
+
+  .wb-ex-pick-muscle {
+    font-size: 10px;
+    color: #94a3b8;
+  }
+
+  .wb-ex-pick-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(99, 102, 241, 0.15);
+    color: #6366f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.18s;
+  }
+
+  .wb-ex-pick.added .wb-ex-pick-btn {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22c55e;
+  }
+
+  /* Selected exercises list */
+  .wb-selected-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+    min-height: 60px;
+  }
+
+  .wb-selected-empty {
+    text-align: center;
+    color: #475569;
+    font-size: 12px;
+    padding: 24px;
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+  }
+
+  .wb-selected-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    animation: slideIn 0.2s ease;
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .wb-sel-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(99, 102, 241, 0.15);
+    color: #6366f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .wb-sel-name {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--txt);
+  }
+
+  .wb-sel-sets,
+  .wb-sel-reps {
+    width: 48px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 6px;
+    color: var(--txt);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    outline: none;
+  }
+
+  .wb-sel-sets:focus,
+  .wb-sel-reps:focus {
+    border-color: #6366f1;
+  }
+
+  .wb-sel-label {
+    font-size: 9px;
+    color: #64748b;
+    text-align: center;
+  }
+
+  .wb-sel-remove {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.18s;
+  }
+
+  .wb-sel-remove:hover {
+    background: rgba(239, 68, 68, 0.25);
+  }
+
+  /* Save button */
+  .wb-save-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .wb-save-btn:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+  }
+
+  .wb-save-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* XP preview */
+  .wb-xp-preview {
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #a5b4fc;
+    font-weight: 600;
+    text-align: center;
+    display: none;
+  }
+
+  /* ── SAVED PLANS ── */
+  .wb-plan-card {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+  }
+
+  .wb-plan-card:hover {
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+
+  .wb-plan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .wb-plan-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--txt);
+  }
+
+  .wb-plan-meta {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  .wb-plan-exs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .wb-plan-ex-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wb-plan-ex-row:last-child {
+    border-bottom: none;
+  }
+
+  .wb-plan-ex-name {
+    color: var(--txt);
+    font-weight: 500;
+  }
+
+  .wb-plan-ex-detail {
+    background: rgba(99, 102, 241, 0.12);
+    color: #a5b4fc;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+
+  .wb-plan-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .wb-log-btn {
+    flex: 1;
+    padding: 9px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .wb-log-btn:hover {
+    opacity: 0.88;
+  }
+
+  .wb-del-btn {
+    padding: 9px 14px;
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .wb-del-btn:hover {
+    background: rgba(239, 68, 68, 0.2);
+  }
+
+  .wb-empty-plans {
+    text-align: center;
+    padding: 40px 20px;
+    color: #475569;
+    font-size: 13px;
+  }
+
+  .wb-empty-plans .wb-empty-icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+  }
+
+  /* ── CHALLENGE BUTTON ── */
+  .wb-challenge-btn {
+    flex: 1;
+    padding: 9px;
+    background: rgba(245, 166, 35, 0.1);
+    color: #f5a623;
+    border: 1px solid rgba(245, 166, 35, 0.3);
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .wb-challenge-btn:hover {
+    background: rgba(245, 166, 35, 0.2);
+    border-color: rgba(245, 166, 35, 0.6);
+  }
+
+  /* ── SHARE TOAST ── */
+  #wb-toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 9999;
+    background: #1e1e2e;
+    border: 1px solid rgba(99,102,241,0.4);
+    border-left: 3px solid #6366f1;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+    display: flex; align-items: center; gap: 8px;
+    transform: translateY(60px);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+  }
+  #wb-toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* ── CHALLENGE MODAL ── */
+  .wb-modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 1000;
+    align-items: center; justify-content: center;
+  }
+  .wb-modal-overlay.open { display: flex; }
+  .wb-modal {
+    background: #1a1a2e;
+    border: 1px solid rgba(245,166,35,0.25);
+    border-top: 3px solid #f5a623;
+    border-radius: 16px;
+    padding: 28px 24px;
+    width: 92%; max-width: 400px;
+    position: relative;
+    animation: modalPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes modalPop {
+    from { opacity:0; transform: scale(0.88) translateY(20px); }
+    to   { opacity:1; transform: scale(1)    translateY(0);    }
+  }
+  .wb-modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 2px;
+    color: #f5a623; margin-bottom: 4px;
+  }
+  .wb-modal-plan {
+    font-size: 12px; color: #64748b;
+    margin-bottom: 20px;
+  }
+  .wb-modal-label {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: #64748b; margin-bottom: 6px; display: block;
+  }
+  .wb-modal-input {
+    width: 100%;
+    background: #0f0f1a;
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 10px 13px;
+    color: #e2e8f0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    margin-bottom: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .wb-modal-input:focus { border-color: #f5a623; }
+  .wb-modal-input::placeholder { color: #334155; }
+  .wb-modal-send {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #f5a623, #e8941a);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: opacity 0.2s;
+  }
+  .wb-modal-send:hover { opacity: 0.88; }
+  .wb-modal-cancel {
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    color: #475569;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .wb-modal-cancel:hover { color: #94a3b8; border-color: rgba(255,255,255,0.15); }
+  .wb-modal-close {
+    position: absolute; top: 14px; right: 16px;
+    background: none; border: none;
+    color: #475569; font-size: 18px;
+    cursor: pointer; line-height: 1;
+    transition: color 0.2s;
+  }
+  .wb-modal-close:hover { color: #e2e8f0; }
+
+  /* ── SHARE LINK BOX inside modal ── */
+  .wb-share-link-box {
+    display: flex; gap: 6px; align-items: center;
+    background: #0f0f1a;
+    border: 1.5px solid rgba(99,102,241,0.3);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+  }
+  .wb-share-link-text {
+    flex: 1; font-size: 11px; color: #94a3b8;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .wb-share-link-copy {
+    background: rgba(99,102,241,0.15);
+    color: #a5b4fc;
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+    transition: all 0.18s;
+  }
+  .wb-share-link-copy:hover { background: rgba(99,102,241,0.3); }
+
+  /* ── CHALLENGES SECTION ── */
+  .wb-challenges-section {
+    max-width: 1100px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+  }
+  .wb-challenges-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px;
+  }
+  .wb-challenges-title {
+    font-size: 15px; font-weight: 700; color: var(--txt);
+  }
+  .wb-challenges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  /* individual challenge card */
+  .wb-ch-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .wb-ch-card:hover { border-color: rgba(99,102,241,0.3); }
+  .wb-ch-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: #6366f1;
+  }
+  .wb-ch-card.ch-won::before  { background: #f5a623; }
+  .wb-ch-card.ch-lost::before { background: #475569; }
+  .wb-ch-card.ch-pending::before { background: #f59e0b; }
+
+  .wb-ch-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .wb-ch-plan-name {
+    font-size: 14px; font-weight: 700; color: var(--txt);
+  }
+  .wb-ch-vs {
+    font-size: 11px; color: #64748b; margin-top: 2px;
+  }
+  .wb-ch-badge {
+    font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 99px;
+    text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0;
+  }
+  .badge-active  { background: rgba(99,102,241,0.15);  color: #a5b4fc; }
+  .badge-pending { background: rgba(245,158, 11,0.15); color: #fbbf24; }
+  .badge-won     { background: rgba(245,166, 35,0.15); color: #f5a623; }
+  .badge-lost    { background: rgba( 71, 85,105,0.2);  color: #94a3b8; }
+
+  /* XP comparison bars */
+  .wb-ch-xp-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 6px;
+  }
+  .wb-ch-xp-name { font-size: 11px; color: #94a3b8; width: 80px; flex-shrink: 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .wb-ch-xp-track {
+    flex: 1; height: 5px; background: rgba(255,255,255,0.06);
+    border-radius: 99px; overflow: hidden;
+  }
+  .wb-ch-xp-fill { height: 100%; border-radius: 99px; background: #6366f1; transition: width 0.5s ease; }
+  .wb-ch-xp-fill.opp { background: rgba(255,255,255,0.2); }
+  .wb-ch-xp-val { font-size: 11px; font-weight: 700; color: #a5b4fc; width: 50px; text-align:right; flex-shrink:0; }
+
+  /* Result badge row */
+  .wb-ch-result {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px; font-weight: 600;
+  }
+  .wb-ch-result.res-won  { background: rgba(245,166,35,0.08); color: #f5a623; border: 1px solid rgba(245,166,35,0.2); }
+  .wb-ch-result.res-lost { background: rgba(71,85,105,0.15);  color: #94a3b8; border: 1px solid rgba(71,85,105,0.2); }
+  .wb-ch-result-icon { font-size: 1.3rem; }
+
+  .wb-ch-deadline {
+    font-size: 11px; color: #475569;
+    margin-top: 8px;
+  }
+  .wb-ch-deadline span { color: #94a3b8; }
+
+  /* Share link inside challenge card */
+  .wb-ch-share-row {
+    display: flex; gap: 6px; align-items: center;
+    margin-top: 10px;
+  }
+  .wb-ch-link {
+    flex: 1; font-size: 10px; color: #475569;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 8px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: monospace;
+  }
+  .wb-ch-copy-btn {
+    background: rgba(99,102,241,0.12);
+    color: #a5b4fc;
+    border: 1px solid rgba(99,102,241,0.25);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+    transition: all 0.18s;
+  }
+  .wb-ch-copy-btn:hover { background: rgba(99,102,241,0.25); }
+
+  .wb-no-challenges {
+    text-align: center; padding: 32px 20px;
+    color: #475569; font-size: 13px;
+    border: 1.5px dashed rgba(255,255,255,0.06);
+    border-radius: 12px;
+  }
+</style>
+
+<!-- HERO -->
+<div class="wb-hero">
+  <div class="wb-hero-inner">
+    <div class="wb-title">Workout <span>Builder</span></div>
+    <p class="wb-sub">Create your own custom workout plans 💪</p>
+  </div>
+</div>
+
+{% if msg %}
+<div class="container mt-3">
+  <div class="alert alert-success fw-semibold">{{ msg }}</div>
+</div>
+{% endif %}
+{% if error %}
+<div class="container mt-3">
+  <div class="alert"
+    style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:#ef4444;border-radius:9px">{{ error }}
+  </div>
+</div>
+{% endif %}
+
+<div class="wb-layout">
+
+  <!-- LEFT: Builder -->
+  <div>
+    <div class="wb-card">
+      <div class="wb-card-title">🏗️ Build New Plan</div>
+
+      <form method="POST" id="builderForm">
+        <input type="hidden" name="action" value="save_plan" />
+
+        <!-- Plan name -->
+        <input type="text" name="plan_name" class="wb-name-input" placeholder="Plan name (e.g. Monday Push Day)"
+          required />
+
+        <!-- Category tabs -->
+        <div class="wb-cat-tabs">
+          {% for cat in all_exercises %}
+          <button type="button" class="wb-cat-tab {% if loop.first %}active{% endif %}"
+            onclick="switchCat('{{ cat }}', this)">{{ cat }}</button>
+          {% endfor %}
+        </div>
+
+        <!-- Exercise picker -->
+        {% for cat, exlist in all_exercises.items() %}
+        <div class="wb-ex-grid" id="wb-cat-{{ cat }}" style="{% if not loop.first %}display:none{% endif %}">
+          {% for ex in exlist %}
+          {% set safe_id = ex.name | replace(' ', '_') | replace("'", '_') | replace('"', '') | replace('/', '_') | replace('-', '_') | replace('(', '_') | replace(')', '_') %}
+          <div class="wb-ex-pick" id="pick-{{ safe_id }}"
+            data-name="{{ ex.name }}" data-muscle="{{ ex.muscle }}" data-gif="{{ ex.gif }}"
+            onclick="toggleExercise(this.dataset.name, this.dataset.muscle, this.dataset.gif)">
+            <img class="wb-ex-pick-gif" src="{{ ex.gif }}" alt="{{ ex.name }}" loading="lazy" onerror="this.onerror=null;this.src='/static/GIFs/squats.jpg'" />
+            <div class="wb-ex-pick-info">
+              <div class="wb-ex-pick-name">{{ ex.name }}</div>
+              <div class="wb-ex-pick-muscle">{{ ex.muscle }}</div>
+            </div>
+            <div class="wb-ex-pick-btn" id="btn-{{ safe_id }}">+</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+
+        <!-- XP preview -->
+        <div class="wb-xp-preview" id="xpPreview">⚡ Estimated XP: 0</div>
+
+        <!-- Selected exercises -->
+        <div class="wb-card-title" style="margin-top:4px">📋 Your Plan</div>
+        <div class="wb-selected-list" id="selectedList">
+          <div class="wb-selected-empty" id="emptyMsg">
+            👆 Pick exercises above to add them here
+          </div>
+        </div>
+
+        <!-- Hidden inputs populated by JS -->
+        <div id="hiddenInputs"></div>
+
+        <button type="submit" class="wb-save-btn" id="saveBtn" disabled>
+          💾 Save Plan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- RIGHT: Saved plans -->
+  <div>
+    <div class="wb-card">
+      <div class="wb-card-title">📚 My Saved Plans
+        <span style="margin-left:auto;font-size:12px;color:#64748b;font-weight:400">
+          {{ plans|length }} plan{% if plans|length != 1 %}s{% endif %}
+        </span>
+      </div>
+
+      {% if plans %}
+      {% for p in plans %}
+      <div class="wb-plan-card">
+        <div class="wb-plan-header">
+          <div>
+            <div class="wb-plan-name">{{ p.plan.name }}</div>
+            <div class="wb-plan-meta">
+              {{ p.exercises|length }} exercises ·
+              {% set total_xp = namespace(v=0) %}
+              {% for ex in p.exercises %}{% set total_xp.v = total_xp.v + ex.sets * ex.reps * 2 %}{% endfor %}
+              ~{{ total_xp.v }} XP · {{ p.plan.created_at.strftime('%d %b') }}
+            </div>
+          </div>
+        </div>
+        <div class="wb-plan-exs">
+          {% for ex in p.exercises %}
+          <div class="wb-plan-ex-row">
+            <span class="wb-plan-ex-name">{{ loop.index }}. {{ ex.exercise }}</span>
+            <span class="wb-plan-ex-detail">{{ ex.sets }}×{{ ex.reps }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="wb-plan-actions">
+          <!-- Log this plan -->
+          <form method="POST" style="flex:1">
+            <input type="hidden" name="action" value="log_plan" />
+            <input type="hidden" name="plan_id" value="{{ p.plan.id }}" />
+            <button type="submit" class="wb-log-btn">▶ Log Workout</button>
+          </form>
+          <!-- Challenge buddy -->
+          <button type="button" class="wb-challenge-btn"
+                  onclick="openChallengeModal('{{ p.plan.id }}', '{{ p.plan.name | e }}')">
+            🤜 Challenge
+          </button>
+          <!-- Share link -->
+          <button type="button" class="wb-log-btn" onclick="sharePlan('{{ p.plan.id }}', this)">
+            🔗 Share
+          </button>
+          <!-- Delete plan -->
+          <form method="POST">
+            <input type="hidden" name="action" value="delete_plan" />
+            <input type="hidden" name="plan_id" value="{{ p.plan.id }}" />
+            <button type="submit" class="wb-del-btn" onclick="return confirm('Delete this plan?')">🗑</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="wb-empty-plans">
+        <div class="wb-empty-icon">📋</div>
+        <div>No saved plans yet.</div>
+        <div style="margin-top:6px;font-size:12px">Build your first plan on the left!</div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════
+     MY CHALLENGES SECTION
+══════════════════════════════ -->
+<div class="wb-challenges-section">
+  <div class="wb-challenges-header">
+    <div class="wb-challenges-title">🤜 Buddy Challenges</div>
+    {% if challenges %}
+    <span style="margin-left:auto;font-size:12px;color:#64748b">
+      {{ challenges|length }} challenge{% if challenges|length != 1 %}s{% endif %}
+    </span>
+    {% endif %}
+  </div>
+
+  {% if challenges %}
+  <div class="wb-challenges-grid">
+    {% for ch in challenges %}
+    {% set total_xp = ch.my_xp + ch.opp_xp %}
+    {% set my_pct   = ((ch.my_xp  / [total_xp, 1]|max) * 100)|int %}
+    {% set opp_pct  = ((ch.opp_xp / [total_xp, 1]|max) * 100)|int %}
+
+    <div class="wb-ch-card {% if ch.status == 'won' %}ch-won{% elif ch.status == 'lost' %}ch-lost{% elif ch.status == 'pending' %}ch-pending{% endif %}">
+
+      <div class="wb-ch-top">
+        <div>
+          <div class="wb-ch-plan-name">{{ ch.plan_name }}</div>
+          <div class="wb-ch-vs">vs <strong style="color:#e2e8f0">{{ ch.opponent }}</strong></div>
+        </div>
+        <span class="wb-ch-badge
+          {% if ch.status == 'active'  %}badge-active
+          {% elif ch.status == 'pending' %}badge-pending
+          {% elif ch.status == 'won'   %}badge-won
+          {% elif ch.status == 'lost'  %}badge-lost
+          {% endif %}">
+          {{ ch.status }}
+        </span>
+      </div>
+
+      <!-- XP comparison bars -->
+      <div class="wb-ch-xp-row">
+        <div class="wb-ch-xp-name">{{ current_user.username }}</div>
+        <div class="wb-ch-xp-track">
+          <div class="wb-ch-xp-fill" style="width:{{ my_pct }}%"></div>
+        </div>
+        <div class="wb-ch-xp-val">{{ ch.my_xp }} XP</div>
+      </div>
+      <div class="wb-ch-xp-row">
+        <div class="wb-ch-xp-name">{{ ch.opponent }}</div>
+        <div class="wb-ch-xp-track">
+          <div class="wb-ch-xp-fill opp" style="width:{{ opp_pct }}%"></div>
+        </div>
+        <div class="wb-ch-xp-val" style="color:#64748b">{{ ch.opp_xp }} XP</div>
+      </div>
+
+      <!-- Result badge (only for completed challenges) -->
+      {% if ch.status == 'won' %}
+      <div class="wb-ch-result res-won">
+        <span class="wb-ch-result-icon">⭐</span>
+        You won! +{{ ch.my_xp }} XP earned
+      </div>
+      {% elif ch.status == 'lost' %}
+      <div class="wb-ch-result res-lost">
+        <span class="wb-ch-result-icon">🥚</span>
+        You got the egg this time…
+      </div>
+      {% endif %}
+
+      <!-- Deadline -->
+      <div class="wb-ch-deadline">
+        Deadline: <span>{{ ch.deadline.strftime('%d %b %Y') }}</span>
+        {% if ch.status in ['active','pending'] %}
+          · <span style="color:#f59e0b">{{ ch.days_left }} day{% if ch.days_left != 1 %}s{% endif %} left</span>
+        {% endif %}
+      </div>
+
+      <!-- Share link row (only for active/pending so buddy can join) -->
+      {% if ch.status in ['active', 'pending'] %}
+      <div class="wb-ch-share-row">
+        <div class="wb-ch-link" id="chlink-{{ ch.id }}" data-path="/challenge/{{ ch.id }}/join">loading…</div>
+        <button class="wb-ch-copy-btn" onclick="copyChallenge(document.getElementById('chlink-{{ ch.id }}').textContent, this)">Copy</button>
+      </div>
+      {% endif %}
+
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="wb-no-challenges">
+    <div style="font-size:32px;margin-bottom:8px">🤝</div>
+    <div style="font-weight:600;margin-bottom:4px">No challenges yet</div>
+    <div style="font-size:12px">Hit <strong>🤜 Challenge</strong> on any saved plan to send one to a buddy!</div>
+  </div>
+  {% endif %}
+</div>
+
+
+<!-- ══════════════════════════════
+     CHALLENGE MODAL
+══════════════════════════════ -->
+<div class="wb-modal-overlay" id="challengeModal">
+  <div class="wb-modal">
+    <button class="wb-modal-close" onclick="closeChallengeModal()">✕</button>
+    <div class="wb-modal-title">🤜 Challenge a Buddy</div>
+    <div class="wb-modal-plan" id="modalPlanLabel">Plan: —</div>
+
+    <form method="POST" id="challengeForm">
+      <input type="hidden" name="action" value="send_challenge" />
+      <input type="hidden" name="challenge_plan_id" id="modalPlanId" />
+
+      <label class="wb-modal-label">Buddy's Username</label>
+      <input type="text" name="buddy_username" class="wb-modal-input"
+             placeholder="e.g. john_doe" required />
+
+      <label class="wb-modal-label">Deadline</label>
+      <input type="date" name="deadline" class="wb-modal-input"
+             style="color-scheme:dark" required />
+
+      <!-- Live share link preview -->
+      <label class="wb-modal-label" style="margin-top:4px">Challenge link (share with buddy)</label>
+      <div class="wb-share-link-box">
+        <div class="wb-share-link-text" id="modalLinkPreview">
+          Save the plan first to get a link
+        </div>
+        <button type="button" class="wb-share-link-copy" id="modalCopyBtn"
+                onclick="copyModalLink()">Copy</button>
+      </div>
+
+      <button type="submit" class="wb-modal-send">Send Challenge 🚀</button>
+      <button type="button" class="wb-modal-cancel" onclick="closeChallengeModal()">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="wb-toast">🔗 Link copied to clipboard!</div>
+
+<script>
+  // ── State ──
+  let selected = []; // [{name, muscle, gif, sets, reps}]
+
+  function makeId(name) {
+    return name.replace(/[^a-zA-Z0-9]+/g, '_');
+  }
+
+  // ── Category switch ──
+  function switchCat(cat, el) {
+    document.querySelectorAll('[id^="wb-cat-"]').forEach(box => box.style.display = 'none');
+
+    document.getElementById('wb-cat-' + cat).style.display = 'grid';
+
+    document.querySelectorAll('.wb-cat-tab').forEach(b => b.classList.remove('active'));
+
+    el.classList.add('active');
+  }
+
+  // ── Toggle exercise add/remove ──
+  function toggleExercise(name, muscle, gif) {
+    const idx = selected.findIndex(e => e.name === name);
+    const safeId = makeId(name);
+    const pickEl = document.getElementById('pick-' + safeId);
+    const btnEl = document.getElementById('btn-' + safeId);
+
+    if (idx === -1) {
+      selected.push({ name, muscle, gif, sets: 3, reps: 10 });
+      if (pickEl) pickEl.classList.add('added');
+      if (btnEl) btnEl.textContent = '✓';
+    } else {
+      selected.splice(idx, 1);
+      if (pickEl) pickEl.classList.remove('added');
+      if (btnEl) btnEl.textContent = '+';
+    }
+    renderSelected();
+  }
+
+  // ── Render selected list ──
+  function renderSelected() {
+    const list = document.getElementById('selectedList');
+    const empty = document.getElementById('emptyMsg');
+    const saveBtn = document.getElementById('saveBtn');
+    const xpPrev = document.getElementById('xpPreview');
+    const hidden = document.getElementById('hiddenInputs');
+
+    list.innerHTML = '';
+    hidden.innerHTML = '';
+
+    if (selected.length === 0) {
+      list.appendChild(Object.assign(document.createElement('div'), {
+        className: 'wb-selected-empty',
+        innerHTML: '👆 Pick exercises above to add them here'
+      }));
+      saveBtn.disabled = true;
+      xpPrev.style.display = 'none';
+      return;
+    }
+
+    saveBtn.disabled = false;
+    let totalXP = 0;
+
+    selected.forEach((ex, i) => {
+      totalXP += ex.sets * ex.reps * 2;
+
+      // Visible row
+      const row = document.createElement('div');
+      row.className = 'wb-selected-item';
+      row.id = 'sel-row-' + i;
+      row.innerHTML = `
+      <div class="wb-sel-num">${i + 1}</div>
+      <div class="wb-sel-name">${ex.name}<br><small style="color:#64748b;font-weight:400">${ex.muscle}</small></div>
+      <div style="text-align:center">
+        <input type="number" class="wb-sel-sets" value="${ex.sets}" min="1" max="20"
+               onchange="updateVal(${i},'sets',this.value)" onclick="this.select()"/>
+        <div class="wb-sel-label">Sets</div>
+      </div>
+      <div style="text-align:center">
+        <input type="number" class="wb-sel-reps" value="${ex.reps}" min="1" max="100"
+               onchange="updateVal(${i},'reps',this.value)" onclick="this.select()"/>
+        <div class="wb-sel-label">Reps</div>
+      </div>
+      <button type="button" class="wb-sel-remove" onclick="removeExercise(${JSON.stringify(ex.name)})">×</button>
+    `;
+      list.appendChild(row);
+
+      // Hidden inputs for form submission
+      hidden.innerHTML += `
+      <input type="hidden" name="exercise_name[]" value="${ex.name}"/>
+      <input type="hidden" name="sets[]" id="hsets-${i}" value="${ex.sets}"/>
+      <input type="hidden" name="reps[]" id="hreps-${i}" value="${ex.reps}"/>
+    `;
+    });
+
+    xpPrev.style.display = 'block';
+    xpPrev.textContent = '⚡ Estimated XP: ' + totalXP + ' (save plan = +50 bonus XP)';
+  }
+
+  function updateVal(idx, field, val) {
+    selected[idx][field] = parseInt(val) || (field === 'sets' ? 3 : 10);
+
+    // correct mapping
+    const hid = document.getElementById('h' + field + '-' + idx);
+    if (hid) hid.value = selected[idx][field];
+
+    // update XP
+    let totalXP = selected.reduce((s, e) => s + e.sets * e.reps * 2, 0);
+    document.getElementById('xpPreview').textContent =
+      '⚡ Estimated XP: ' + totalXP + ' (save plan = +50 bonus XP)';
+  }
+
+  function removeExercise(name) {
+    const safeId = makeId(name);
+    const pickEl = document.getElementById('pick-' + safeId);
+    const btnEl = document.getElementById('btn-' + safeId);
+    if (pickEl) pickEl.classList.remove('added');
+    if (btnEl) btnEl.textContent = '+';
+    selected = selected.filter(e => e.name !== name);
+    renderSelected();
+  }
+
+  // Always use the real public URL (works with ngrok, localhost, any domain)
+  function getBase() {
+    return window.location.protocol + '//' + window.location.host;
+  }
+
+  function sharePlan(planId, btn) {
+    const url = getBase() + "/view-plan/" + planId;
+    navigator.clipboard.writeText(url).catch(() => {});
+    showToast('🔗 Plan link copied!');
+  }
+
+  // ── Challenge Modal ──
+  function openChallengeModal(planId, planName) {
+    document.getElementById('modalPlanId').value = planId;
+    document.getElementById('modalPlanLabel').textContent = 'Plan: ' + planName;
+    // Build the join link using the plan id (challenge id comes after save; use plan link for now)
+    const link = getBase() + '/challenge/join?plan=' + planId;
+    document.getElementById('modalLinkPreview').textContent = link;
+    document.getElementById('challengeModal').classList.add('open');
+  }
+
+  function closeChallengeModal() {
+    document.getElementById('challengeModal').classList.remove('open');
+  }
+
+  // Close modal on backdrop click
+  document.getElementById('challengeModal').addEventListener('click', function(e) {
+    if (e.target === this) closeChallengeModal();
+  });
+
+  function copyModalLink() {
+    const link = document.getElementById('modalLinkPreview').textContent.trim();
+    navigator.clipboard.writeText(link).catch(() => {});
+    showToast('🔗 Challenge link copied!');
+  }
+
+  // ── Copy challenge link from challenge card ──
+  function copyChallenge(url, btn) {
+    navigator.clipboard.writeText(url).catch(() => {});
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied';
+    showToast('🔗 Challenge link copied!');
+    setTimeout(() => btn.textContent = orig, 2000);
+  }
+
+  // ── Populate challenge card links with correct public URL ──
+  document.querySelectorAll('.wb-ch-link[data-path]').forEach(function(el) {
+    el.textContent = getBase() + el.getAttribute('data-path');
+  });
+
+  // ── Toast ──
+  function showToast(msg) {
+    const t = document.getElementById('wb-toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+</script>
+{% endblock %}

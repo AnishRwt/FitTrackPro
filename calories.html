@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% block title %}Calorie Tracker — FitTrack Pro{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --fire:    #ff4d1c;
+  --gold:    #f5a623;
+  --dark:    #080808;
+  --charcoal:#111111;
+  --muted:   rgba(255,255,255,0.45);
+  --card-bg: rgba(255,255,255,0.04);
+  --border:  rgba(255,255,255,0.07);
+}
+.cal * { box-sizing: border-box; }
+.cal { font-family: 'Barlow', sans-serif; color: #fff; background: var(--dark); min-height: 100vh; }
+
+/* HERO */
+.cal-hero { position:relative; min-height:220px; display:flex; align-items:flex-end; overflow:hidden; }
+.cal-hero-bg {
+  position:absolute; inset:0;
+  background:
+    linear-gradient(to right, rgba(8,8,8,0.97) 38%, rgba(8,8,8,0.55) 100%),
+    url('https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1600&q=80') center/cover no-repeat;
+}
+.cal-hero-glow { position:absolute; inset:0; background:radial-gradient(ellipse at 80% 50%, rgba(255,77,28,0.1) 0%, transparent 60%); }
+.cal-hero-inner { position:relative; z-index:2; width:100%; padding:48px 48px 36px; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:24px; }
+.cal-eyebrow { font-family:'Barlow Condensed',sans-serif; font-size:0.72rem; font-weight:600; letter-spacing:4px; text-transform:uppercase; color:var(--fire); margin-bottom:10px; display:flex; align-items:center; gap:10px; animation:fadeUp 0.5s 0.1s both; }
+.cal-eyebrow::before { content:''; display:inline-block; width:24px; height:2px; background:var(--fire); }
+.cal-title { font-family:'Bebas Neue',cursive; font-size:clamp(2.8rem,5vw,4.5rem); line-height:0.9; letter-spacing:2px; animation:fadeUp 0.5s 0.2s both; }
+.cal-title span { color:var(--fire); }
+.cal-sub { font-family:'Barlow Condensed',sans-serif; font-size:0.85rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-top:10px; animation:fadeUp 0.5s 0.3s both; }
+
+/* hero stats */
+.cal-hero-stats { display:flex; gap:32px; animation:fadeUp 0.5s 0.35s both; }
+.cal-hero-stat { text-align:center; }
+.cal-hero-stat-num { font-family:'Bebas Neue',cursive; font-size:2.6rem; line-height:1; color:var(--fire); }
+.cal-hero-stat-lbl { font-family:'Barlow Condensed',sans-serif; font-size:0.68rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+
+/* STATS STRIP */
+.cal-strip { display:grid; grid-template-columns:repeat(4,1fr); background:rgba(255,77,28,0.9); backdrop-filter:blur(8px); }
+.cal-strip-item { padding:16px 24px; border-right:1px solid rgba(255,255,255,0.15); display:flex; align-items:center; gap:12px; animation:fadeUp 0.5s both; }
+.cal-strip-item:nth-child(1){animation-delay:0.3s} .cal-strip-item:nth-child(2){animation-delay:0.4s}
+.cal-strip-item:nth-child(3){animation-delay:0.5s} .cal-strip-item:nth-child(4){animation-delay:0.6s}
+.cal-strip-item:last-child { border-right:none; }
+.cal-strip-num { font-family:'Bebas Neue',cursive; font-size:2rem; line-height:1; color:#fff; }
+.cal-strip-lbl { font-family:'Barlow Condensed',sans-serif; font-size:0.68rem; letter-spacing:1.5px; text-transform:uppercase; color:rgba(255,255,255,0.75); line-height:1.4; }
+
+/* MAIN GRID */
+.cal-body { display:grid; grid-template-columns:380px 1fr; gap:2px; padding:2px; margin-top:2px; }
+
+/* CARD */
+.cal-card { background:var(--card-bg); border:1px solid var(--border); padding:28px; position:relative; overflow:hidden; animation:fadeUp 0.6s both; }
+.cal-card::after { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--fire),transparent); opacity:0; transition:opacity 0.3s; }
+.cal-card:hover::after { opacity:1; }
+.cal-card-title { font-family:'Barlow Condensed',sans-serif; font-size:0.7rem; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--fire); margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+.cal-card-title::before { content:''; display:inline-block; width:14px; height:2px; background:var(--fire); }
+
+/* DONUT */
+.cal-donut-wrap { display:flex; flex-direction:column; align-items:center; }
+.cal-donut-canvas { max-width:180px; display:block; margin:0 auto; }
+.cal-donut-label { margin-top:12px; text-align:center; }
+.cal-donut-num { font-family:'Bebas Neue',cursive; font-size:2rem; color:var(--fire); line-height:1; }
+.cal-donut-sub { font-family:'Barlow Condensed',sans-serif; font-size:0.7rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+
+/* MACROS */
+.cal-macros { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:20px; }
+.cal-macro-box { background:rgba(255,255,255,0.04); border:1px solid var(--border); padding:14px 10px; text-align:center; }
+.cal-macro-val { font-family:'Bebas Neue',cursive; font-size:1.6rem; line-height:1; }
+.cal-macro-lbl { font-family:'Barlow Condensed',sans-serif; font-size:0.65rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+
+/* FORM */
+.cal-label { font-family:'Barlow Condensed',sans-serif; font-size:0.68rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:6px; }
+.cal-input { width:100%; background:rgba(255,255,255,0.05); border:1px solid var(--border); color:#fff; padding:12px 16px; font-family:'Barlow',sans-serif; font-size:0.95rem; outline:none; transition:border-color 0.2s; margin-bottom:14px; }
+.cal-input:focus { border-color:var(--fire); }
+.cal-input::placeholder { color:rgba(255,255,255,0.2); }
+.cal-submit { width:100%; background:var(--fire); color:#fff; border:none; padding:14px; cursor:pointer; font-family:'Barlow Condensed',sans-serif; font-size:1rem; font-weight:700; letter-spacing:3px; text-transform:uppercase; clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%); transition:background 0.2s,transform 0.2s,box-shadow 0.2s; margin-top:4px; }
+.cal-submit:hover { background:#ff6b42; transform:translateY(-2px); box-shadow:0 12px 32px rgba(255,77,28,0.3); }
+
+/* FOOD LOG ROWS */
+.cal-food-row { display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid var(--border); transition:background 0.15s; }
+.cal-food-row:last-child { border-bottom:none; }
+.cal-food-row:hover { background:rgba(255,255,255,0.025); margin:0 -28px; padding-left:28px; padding-right:28px; }
+.cal-food-name { font-family:'Barlow Condensed',sans-serif; font-size:0.9rem; font-weight:600; letter-spacing:0.5px; }
+.cal-food-kcal { font-family:'Bebas Neue',cursive; font-size:1.1rem; color:var(--fire); background:rgba(255,77,28,0.1); border:1px solid rgba(255,77,28,0.2); padding:3px 12px; clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%); }
+.cal-total-row { display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:16px; border-top:1px solid var(--border); }
+.cal-total-lbl { font-family:'Barlow Condensed',sans-serif; font-size:0.72rem; letter-spacing:3px; text-transform:uppercase; color:var(--muted); }
+.cal-total-val { font-family:'Bebas Neue',cursive; font-size:1.8rem; }
+
+/* ALERT */
+.cal-alert { background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.25); padding:14px 48px; font-family:'Barlow Condensed',sans-serif; font-size:0.85rem; font-weight:600; letter-spacing:1px; color:#22c55e; animation:fadeUp 0.4s both; }
+
+/* WEEKLY CHART CARD */
+.cal-chart-wrap { padding:2px; }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .cal-body { grid-template-columns:1fr; }
+  .cal-hero-inner { padding:72px 20px 28px; flex-direction:column; align-items:flex-start; }
+  .cal-strip { grid-template-columns:repeat(2,1fr); }
+  .cal-card { padding:20px; }
+}
+</style>
+
+<div class="cal">
+
+  <!-- HERO -->
+  <div class="cal-hero">
+    <div class="cal-hero-bg"></div>
+    <div class="cal-hero-glow"></div>
+    <div class="cal-hero-inner">
+      <div>
+        <div class="cal-eyebrow">Nutrition Tracking</div>
+        <h1 class="cal-title">CALORIE<br><span>TRACKER</span></h1>
+        <p class="cal-sub">Log food · Hit your macros · Stay on track</p>
+      </div>
+      <div class="cal-hero-stats">
+        <div class="cal-hero-stat">
+          <div class="cal-hero-stat-num">{{ eaten }}</div>
+          <div class="cal-hero-stat-lbl">Eaten<br>Today</div>
+        </div>
+        <div class="cal-hero-stat">
+          <div class="cal-hero-stat-num" style="color:{% if eaten > cal_goal %}#ef4444{% else %}#22c55e{% endif %}">
+            {{ [cal_goal - eaten, 0]|max }}
+          </div>
+          <div class="cal-hero-stat-lbl">Remaining<br>Kcal</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS STRIP -->
+  <div class="cal-strip">
+    <div class="cal-strip-item">
+      <div><div class="cal-strip-num">{{ eaten }}</div><div class="cal-strip-lbl">Calories<br>Eaten 🍽️</div></div>
+    </div>
+    <div class="cal-strip-item">
+      <div><div class="cal-strip-num">{{ cal_goal }}</div><div class="cal-strip-lbl">Daily<br>Goal 🎯</div></div>
+    </div>
+    <div class="cal-strip-item">
+      <div><div class="cal-strip-num">{{ protein_g }}g</div><div class="cal-strip-lbl">Protein<br>Target 💪</div></div>
+    </div>
+    <div class="cal-strip-item">
+      <div><div class="cal-strip-num">{{ [((eaten / cal_goal * 100)|int), 100]|min if cal_goal > 0 else 0 }}%</div><div class="cal-strip-lbl">Goal<br>Progress 📊</div></div>
+    </div>
+  </div>
+
+  <!-- ALERT -->
+  {% if msg %}<div class="cal-alert">✓ {{ msg }}</div>{% endif %}
+
+  <!-- BODY -->
+  <div class="cal-body">
+
+    <!-- LEFT: Donut + Macros -->
+    <div style="display:flex;flex-direction:column;gap:2px;">
+
+      <div class="cal-card" style="animation-delay:0.3s">
+        <div class="cal-card-title">Today's Goal</div>
+        <div class="cal-donut-wrap">
+          <canvas id="donutChart" class="cal-donut-canvas" width="180" height="180"></canvas>
+          <div class="cal-donut-label">
+            <div class="cal-donut-num">{{ eaten }} <span style="font-size:1rem;color:var(--muted)">/ {{ cal_goal }}</span></div>
+            <div class="cal-donut-sub">kcal consumed</div>
+          </div>
+        </div>
+        <div class="cal-macros">
+          <div class="cal-macro-box">
+            <div class="cal-macro-val" style="color:#60a5fa">{{ protein_g }}g</div>
+            <div class="cal-macro-lbl">Protein</div>
+          </div>
+          <div class="cal-macro-box">
+            <div class="cal-macro-val" style="color:var(--gold)">{{ carbs_g }}g</div>
+            <div class="cal-macro-lbl">Carbs</div>
+          </div>
+          <div class="cal-macro-box">
+            <div class="cal-macro-val" style="color:#a855f7">{{ fats_g }}g</div>
+            <div class="cal-macro-lbl">Fat</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Log form + food list -->
+    <div style="display:flex;flex-direction:column;gap:2px;">
+
+      <div class="cal-card" style="animation-delay:0.35s">
+        <div class="cal-card-title">Log Food</div>
+        <form method="POST">
+          <label class="cal-label">Food Name</label>
+          <input type="text" name="food_name" class="cal-input" placeholder="e.g. Grilled Chicken" required />
+          <label class="cal-label">Calories (kcal)</label>
+          <input type="number" name="food_cal" class="cal-input" placeholder="e.g. 350" required />
+          <button type="submit" class="cal-submit">+ Add Food</button>
+        </form>
+      </div>
+
+      <div class="cal-card" style="animation-delay:0.4s">
+        <div class="cal-card-title">Today's Food</div>
+        {% if today_food %}
+          {% for f in today_food %}
+          <div class="cal-food-row">
+            <span class="cal-food-name">{{ f.food_name }}</span>
+            <span class="cal-food-kcal">{{ f.calories }} kcal</span>
+          </div>
+          {% endfor %}
+          <div class="cal-total-row">
+            <span class="cal-total-lbl">Total Today</span>
+            <span class="cal-total-val" style="color:{% if eaten > cal_goal %}#ef4444{% else %}#22c55e{% endif %}">
+              {{ eaten }} kcal
+            </span>
+          </div>
+        {% else %}
+          <div style="text-align:center;padding:40px 20px;">
+            <div style="font-size:2.5rem;opacity:0.2;margin-bottom:12px;">🥗</div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);">No food logged yet today</div>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+
+  <!-- WEEKLY CHART -->
+  <div style="padding:2px;">
+    <div class="cal-card" style="animation-delay:0.45s">
+      <div class="cal-card-title">Weekly Calories</div>
+      <canvas id="calChart" height="80"></canvas>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Donut chart — unchanged logic, updated colors
+const eaten   = {{ eaten }};
+const calGoal = {{ cal_goal }};
+const rem     = Math.max(calGoal - eaten, 0);
+
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    datasets: [{
+      data: [eaten, rem],
+      backgroundColor: ['#ff4d1c', 'rgba(255,255,255,0.06)'],
+      borderWidth: 0,
+      circumference: 270,
+      rotation: -135
+    }]
+  },
+  options: {
+    cutout: '74%',
+    plugins: { legend: { display: false }, tooltip: { enabled: false } }
+  }
+});
+
+// Weekly bar chart — unchanged logic, updated colors + fonts
+const cL = {{ cal_labels | tojson }};
+const cV = {{ cal_vals   | tojson }};
+
+new Chart(document.getElementById('calChart'), {
+  type: 'bar',
+  data: {
+    labels: cL,
+    datasets: [{
+      label: 'Calories',
+      data: cV,
+      backgroundColor: ctx => {
+        const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 200);
+        g.addColorStop(0, 'rgba(255,77,28,0.9)');
+        g.addColorStop(1, 'rgba(255,77,28,0.15)');
+        return g;
+      },
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: 'rgba(8,8,8,0.95)',
+        borderColor: 'rgba(255,77,28,0.3)',
+        borderWidth: 1,
+        titleFont: { family: "'Barlow Condensed', sans-serif", size: 13, weight: '600' },
+        bodyFont:  { family: "'Barlow', sans-serif", size: 12 },
+        padding: 12
+      }
+    },
+    scales: {
+      x: { ticks: { color:'rgba(255,255,255,0.35)', font:{ family:"'Barlow Condensed',sans-serif", size:11 } }, grid: { color:'rgba(255,255,255,0.04)' } },
+      y: { ticks: { color:'rgba(255,255,255,0.35)', font:{ family:"'Barlow Condensed',sans-serif", size:11 } }, grid: { color:'rgba(255,255,255,0.04)' }, beginAtZero: true }
+    },
+    animation: { duration: 900, easing: 'easeOutQuart' }
+  }
+});
+</script>
+{% endblock %}

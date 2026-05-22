@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Login / Sign Up{% endblock %}
+{% block content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a0c12;padding:20px">
+  <div style="background:#12151f;border:1px solid #1e2336;border-radius:18px;padding:36px 32px;width:440px;max-width:95vw;box-shadow:0 2px 16px rgba(0,0,0,0.4)">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:#6366f1;letter-spacing:2px">
+        FitTrack <span style="color:#f97316">Pro</span>
+      </div>
+      <div style="font-size:12px;color:#64748b;margin-top:4px">Track Your Fitness Journey</div>
+    </div>
+    <!-- Tabs -->
+    <div style="display:flex;background:#0a0c12;border-radius:9px;padding:3px;margin-bottom:22px">
+      <a href="{{ url_for('login') }}" style="flex:1;padding:8px;text-align:center;border-radius:7px;font-size:13px;font-weight:600;text-decoration:none;transition:all .18s;{% if tab=='login' %}background:#6366f1;color:white{% else %}color:#64748b{% endif %}">Login</a>
+      <a href="{{ url_for('signup') }}" style="flex:1;padding:8px;text-align:center;border-radius:7px;font-size:13px;font-weight:600;text-decoration:none;transition:all .18s;{% if tab=='signup' %}background:#6366f1;color:white{% else %}color:#64748b{% endif %}">Sign Up</a>
+    </div>
+    <!-- Form -->
+    <form method="POST" action="{% if tab=='signup' %}{{ url_for('signup') }}{% else %}{{ url_for('login') }}{% endif %}">
+      {% if tab == 'signup' %}
+      <div style="margin-bottom:13px">
+        <label style="display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:5px">Full Name</label>
+        <input type="text" name="name" style="width:100%;padding:10px 12px;border:1.5px solid #1e2336;border-radius:8px;font-size:13px;background:#20242f;color:#e2e8f0;outline:none" placeholder="Your name" required/>
+      </div>
+      {% endif %}
+      <div style="margin-bottom:13px">
+        <label style="display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:5px">Email</label>
+        <input type="email" name="email" style="width:100%;padding:10px 12px;border:1.5px solid #1e2336;border-radius:8px;font-size:13px;background:#20242f;color:#e2e8f0;outline:none" placeholder="you@email.com" required/>
+      </div>
+      <div style="margin-bottom:13px">
+        <label style="display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:5px">Password</label>
+        <input type="password" name="password" style="width:100%;padding:10px 12px;border:1.5px solid #1e2336;border-radius:8px;font-size:13px;background:#20242f;color:#e2e8f0;outline:none" placeholder="password" required/>
+      </div>
+      {% if tab == 'signup' %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:5px">Goal</label>
+          <select name="goal" style="width:100%;padding:10px 12px;border:1.5px solid #1e2336;border-radius:8px;font-size:13px;background:#20242f;color:#e2e8f0;outline:none">
+            <option>Weight Loss</option><option>Muscle Gain</option><option>Endurance</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:5px">Level</label>
+          <select name="level" style="width:100%;padding:10px 12px;border:1.5px solid #1e2336;border-radius:8px;font-size:13px;background:#20242f;color:#e2e8f0;outline:none">
+            <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:5px">Diet</label>
+          <select name="diet" style="width:100%;padding:10px 12px;border:1.5px solid #1e2336;border-radius:8px;font-size:13px;background:#20242f;color:#e2e8f0;outline:none">
+            <option>Veg</option><option>Non-Veg</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:5px">Workout Type</label>
+          <select name="workout_category" style="width:100%;padding:10px 12px;border:1.5px solid #1e2336;border-radius:8px;font-size:13px;background:#20242f;color:#e2e8f0;outline:none">
+            <option>Gym</option><option>Home</option><option>Yoga</option><option>Cardio</option><option>HIIT</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px">
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:5px">Current Weight (kg) *</label>
+          <input type="number" step="0.1" name="current_weight" style="width:100%;padding:10px 12px;border:1.5px solid #1e2336;border-radius:8px;font-size:13px;background:#20242f;color:#e2e8f0;outline:none" placeholder="e.g. 75" required/>
+        </div>
+        <div>
+          <label style="display:block;font-size:11px;font-weight:600;color:#64748b;margin-bottom:5px">Target Weight (kg)</label>
+          <input type="number" step="0.1" name="target_weight" style="width:100%;padding:10px 12px;border:1.5px solid #1e2336;border-radius:8px;font-size:13px;background:#20242f;color:#e2e8f0;outline:none" placeholder="e.g. 68"/>
+        </div>
+      </div>
+      {% endif %}
+      {% if error %}
+      <div style="color:#ef4444;font-size:12px;text-align:center;font-weight:600;margin-bottom:10px;padding:8px;background:rgba(239,68,68,.1);border-radius:7px">{{ error }}</div>
+      {% endif %}
+      <button type="submit" style="width:100%;padding:11px;background:#6366f1;color:white;font-weight:700;font-size:14px;border:none;border-radius:9px;cursor:pointer;margin-top:4px;transition:all .18s">
+        {% if tab == 'login' %}Login{% else %}Create Account{% endif %}
+      </button>
+    </form>
+    <p style="text-align:center;margin-top:14px;font-size:12px;color:#64748b">
+      {% if tab == 'login' %}
+        No account? <a href="{{ url_for('signup') }}" style="color:#6366f1;font-weight:600;text-decoration:none">Sign Up Free</a>
+      {% else %}
+        Have an account? <a href="{{ url_for('login') }}" style="color:#6366f1;font-weight:600;text-decoration:none">Login</a>
+      {% endif %}
+    </p>
+  </div>
+</div>
+{% endblock %}

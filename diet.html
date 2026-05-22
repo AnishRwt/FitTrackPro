@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Diet{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h4 class="fw-bold mb-1">🥗 Personalized Diet Plan</h4>
+  <p class="small mb-3">Meal ideas tailored to your goal, weight, and diet preference</p>
+  <!-- User Info Tags -->
+  <div class="ff-card mb-3">
+    <div class="d-flex gap-2 mb-2 flex-wrap">
+      <span class="ff-badge-p">🎯 {{ user.goal }}</span>
+      <span class="ff-badge-o">🥗 {{ user.diet }}</span>
+      <span class="ff-badge-p">🏋️ {{ user.workout_category or 'Gym' }}</span>
+      {% if user.current_weight %}<span class="ff-badge-o">⚖️ {{ user.current_weight }} kg</span>{% endif %}
+      {% if user.target_weight %}<span class="ff-badge-p">🎯 Target: {{ user.target_weight }} kg</span>{% endif %}
+    </div>
+    <div class="small">Daily Target: <strong style="color:var(--accent)">{{ daily_calories }} kcal</strong> · Protein:
+      <strong style="color:var(--primary)">{{ protein_target }}g</strong></div>
+    {% if bmi %}<div class="small mt-1">BMI: <strong
+        style="color:{% if bmi < 18.5 %}#f59e0b{% elif bmi < 25 %}var(--green){% elif bmi < 30 %}#f97316{% else %}var(--red){% endif %}">{{
+        bmi }}</strong> ({{ bmi_category }})</div>{% endif %}
+  </div>
+  <!-- Meal grid -->
+  <div class="ff-card mb-3">
+    <div class="ff-ct">Recommended Meals</div>
+    <div class="row g-3">
+      {% for meal, icon, kcal in meals %}
+      <div class="col-6 col-md-4">
+        <div class="ff-meal-card">
+          <div class="ff-meal-ico">{{ icon }}</div>
+          <div class="fw-semibold small">{{ meal }}</div>
+          <div class="small" style="color:var(--accent)">{{ kcal }} kcal</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <!-- Tips + Day plan -->
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="ff-card h-100">
+        <div class="ff-ct">💡 Nutrition Tips</div>
+        {% for tip in tips %}<div class="ff-tip-row"><span class="text-primary me-2">→</span>{{ tip }}</div>{% endfor %}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="ff-card h-100">
+        <div class="ff-ct">📅 Sample Day Plan</div>
+        {% for time, food in day_plan %}<div class="ff-tip-row d-flex gap-3"><span class="text-muted small fw-semibold"
+            style="min-width:55px">{{ time }}</span><span>{{ food }}</span></div>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <!-- Workout Recommendation -->
+  <div class="ff-card mt-3">
+    <div class="ff-ct">💪 Today's Recommended Workout</div>
+    <div class="row g-2">
+      {% for ex in workout_rec %}
+      <div class="col-6 col-md-4">
+        <div class="ff-meal-card" style="border-color:var(--primary-dim)">
+          <div class="fw-semibold small" style="color:var(--primary)">{{ ex.name }}</div>
+          <div class="small text-muted">{{ ex.sets }}×{{ ex.reps }}</div>
+          <div class="small" style="color:var(--accent)">~{{ ex.sets * ex.reps * 2 }} XP</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,726 @@
+{% extends "base.html" %}
+{% block title %}Challenges{% endblock %}
+{% block content %}
+<style>
+  /* ── HERO ── */
+  .chs-hero {
+    background: linear-gradient(135deg, #0f0c29, #1a1040);
+    padding: 48px 20px 36px;
+    text-align: center;
+    border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chs-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(99, 102, 241, 0.22), transparent 70%);
+  }
+
+  .chs-hero-inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  .chs-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 8vw, 72px);
+    color: white;
+    letter-spacing: 3px;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .chs-title span {
+    color: #6366f1;
+  }
+
+  .chs-sub {
+    font-size: 14px;
+    color: #64748b;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ── MUSCLE GRID ── */
+  .muscle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: 36px auto 60px;
+    padding: 0 20px;
+  }
+
+  /* ── MUSCLE CARD ── */
+  .muscle-card {
+    position: relative;
+    height: 260px;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  .muscle-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .muscle-card:active {
+    transform: translateY(-2px) scale(1.01);
+  }
+
+  .muscle-card-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.5s ease;
+  }
+
+  .muscle-card:hover .muscle-card-bg {
+    transform: scale(1.08);
+  }
+
+  .muscle-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.3) 40%, rgba(0, 0, 0, 0.88) 100%);
+    transition: background 0.3s;
+  }
+
+  .muscle-card:hover .muscle-card-overlay {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.35) 40%, rgba(0, 0, 0, 0.92) 100%);
+  }
+
+  .muscle-card-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 22px 22px 20px;
+    z-index: 2;
+  }
+
+  .muscle-card-emoji {
+    font-size: 36px;
+    margin-bottom: 6px;
+    display: block;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
+    transition: transform 0.3s;
+  }
+
+  .muscle-card:hover .muscle-card-emoji {
+    transform: scale(1.18);
+  }
+
+  .muscle-card-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: white;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  .muscle-card-desc {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .muscle-card-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .muscle-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(4px);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .muscle-card-badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    z-index: 2;
+  }
+
+  .muscle-card-tap {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: rgba(99, 102, 241, 0.75);
+    backdrop-filter: blur(8px);
+    border-radius: 99px;
+    padding: 4px 12px;
+    font-size: 10px;
+    font-weight: 700;
+    color: white;
+    z-index: 2;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: all 0.25s;
+  }
+
+  .muscle-card:hover .muscle-card-tap {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── LEVEL MODAL ── */
+  .level-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .level-modal-backdrop.open {
+    display: flex;
+    animation: fadeInBd 0.2s ease;
+  }
+
+  @keyframes fadeInBd {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  .level-modal {
+    background: #12151f;
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 440px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8);
+    animation: popUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes popUp {
+    from {
+      opacity: 0;
+      transform: scale(0.88) translateY(30px);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  .modal-hero {
+    position: relative;
+    height: 175px;
+    overflow: hidden;
+  }
+
+  .modal-hero-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 8s ease;
+  }
+
+  .modal-hero:hover .modal-hero-bg {
+    transform: scale(1.05);
+  }
+
+  .modal-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.82));
+  }
+
+  .modal-hero-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 16px 20px;
+  }
+
+  .modal-muscle-emoji {
+    font-size: 28px;
+  }
+
+  .modal-muscle-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: white;
+    letter-spacing: 2px;
+    line-height: 1.1;
+  }
+
+  .modal-muscle-sub {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .modal-body {
+    padding: 22px 20px 20px;
+  }
+
+  .modal-level-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .level-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .level-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1.5px solid #2a2f3e;
+    background: #1a1d27;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    color: var(--txt);
+  }
+
+  .level-btn:hover {
+    transform: translateX(5px);
+    text-decoration: none;
+    color: white;
+  }
+
+  .level-btn.beginner:hover {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.08);
+  }
+
+  .level-btn.intermediate:hover {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.08);
+  }
+
+  .level-btn.advanced:hover {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.08);
+  }
+
+  .level-btn-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+
+  .beginner .level-btn-icon {
+    background: rgba(34, 197, 94, 0.15);
+  }
+
+  .intermediate .level-btn-icon {
+    background: rgba(245, 158, 11, 0.15);
+  }
+
+  .advanced .level-btn-icon {
+    background: rgba(239, 68, 68, 0.15);
+  }
+
+  .level-btn-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 1px;
+  }
+
+  .level-btn-desc {
+    font-size: 11px;
+    color: #64748b;
+  }
+
+  .level-btn-arrow {
+    font-size: 16px;
+    color: #475569;
+    margin-left: auto;
+    transition: transform 0.2s;
+  }
+
+  .level-btn:hover .level-btn-arrow {
+    transform: translateX(4px);
+    color: white;
+  }
+
+  .modal-close-btn {
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid #2a2f3e;
+    border-radius: 10px;
+    color: #64748b;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .modal-close-btn:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+  }
+</style>
+
+<!-- HERO -->
+<div class="chs-hero">
+  <div class="chs-hero-inner">
+    <div class="chs-title">Choose Your <span>Challenge</span></div>
+    <p class="chs-sub">Pick a muscle group, choose your level, and start your 30-day challenge. 💪</p>
+  </div>
+</div>
+
+<!-- MUSCLE GROUP CARDS -->
+<div class="muscle-grid">
+
+  <div class="muscle-card"
+    onclick="openModal('Chest','💪','Build a powerful, defined chest','https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=800&q=80','chest')">
+    <div class="muscle-card-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=800&q=80')"></div>
+    <div class="muscle-card-overlay"></div>
+    <div class="muscle-card-badge">📅 30 Days</div>
+    <div class="muscle-card-tap">👆 Tap to Start</div>
+    <div class="muscle-card-content">
+      <span class="muscle-card-emoji">💪</span>
+      <div class="muscle-card-name">Chest</div>
+      <div class="muscle-card-desc">Build a powerful, defined chest</div>
+      <div class="muscle-card-tags">
+        <span class="muscle-tag">Push-ups</span>
+        <span class="muscle-tag">Bench Press</span>
+        <span class="muscle-tag">Flyes</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="muscle-card"
+    onclick="openModal('Legs','🦵','Stronger legs, explosive power','https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=800&q=80','legs')">
+    <div class="muscle-card-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=800&q=80')"></div>
+    <div class="muscle-card-overlay"></div>
+    <div class="muscle-card-badge">📅 30 Days</div>
+    <div class="muscle-card-tap">👆 Tap to Start</div>
+    <div class="muscle-card-content">
+      <span class="muscle-card-emoji">🦵</span>
+      <div class="muscle-card-name">Legs</div>
+      <div class="muscle-card-desc">Stronger legs, explosive power</div>
+      <div class="muscle-card-tags">
+        <span class="muscle-tag">Squats</span>
+        <span class="muscle-tag">Lunges</span>
+        <span class="muscle-tag">Deadlift</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="muscle-card"
+    onclick="openModal('Biceps','💎','Sculpt bigger, stronger arms','https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=800&q=80','biceps')">
+    <div class="muscle-card-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=800&q=80')"></div>
+    <div class="muscle-card-overlay"></div>
+    <div class="muscle-card-badge">📅 30 Days</div>
+    <div class="muscle-card-tap">👆 Tap to Start</div>
+    <div class="muscle-card-content">
+      <span class="muscle-card-emoji">💎</span>
+      <div class="muscle-card-name">Biceps</div>
+      <div class="muscle-card-desc">Sculpt bigger, stronger arms</div>
+      <div class="muscle-card-tags">
+        <span class="muscle-tag">Curls</span>
+        <span class="muscle-tag">Hammer Curls</span>
+        <span class="muscle-tag">Pull-ups</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="muscle-card"
+    onclick="openModal('Forearm','🤜','Grip strength & forearm definition','https://images.unsplash.com/photo-1598971639058-fab3c3109a00?w=800&q=80','forearm')">
+    <div class="muscle-card-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1598971639058-fab3c3109a00?w=800&q=80')"></div>
+    <div class="muscle-card-overlay"></div>
+    <div class="muscle-card-badge">📅 30 Days</div>
+    <div class="muscle-card-tap">👆 Tap to Start</div>
+    <div class="muscle-card-content">
+      <span class="muscle-card-emoji">🤜</span>
+      <div class="muscle-card-name">Forearm</div>
+      <div class="muscle-card-desc">Grip strength & forearm definition</div>
+      <div class="muscle-card-tags">
+        <span class="muscle-tag">Wrist Curls</span>
+        <span class="muscle-tag">Farmer Walk</span>
+        <span class="muscle-tag">Dead Hangs</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="muscle-card"
+    onclick="openModal('Shoulder','🏋️','Wide, boulder shoulders','https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=800&q=80','shoulder')">
+    <div class="muscle-card-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=800&q=80')"></div>
+    <div class="muscle-card-overlay"></div>
+    <div class="muscle-card-badge">📅 30 Days</div>
+    <div class="muscle-card-tap">👆 Tap to Start</div>
+    <div class="muscle-card-content">
+      <span class="muscle-card-emoji">🏋️</span>
+      <div class="muscle-card-name">Shoulder</div>
+      <div class="muscle-card-desc">Wide, boulder shoulders</div>
+      <div class="muscle-card-tags">
+        <span class="muscle-tag">OHP</span>
+        <span class="muscle-tag">Lateral Raises</span>
+        <span class="muscle-tag">Arnold Press</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="muscle-card"
+    onclick="openModal('Abs','🔥','Six pack core challenge','https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80','abs')">
+    <div class="muscle-card-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80')"></div>
+    <div class="muscle-card-overlay"></div>
+    <div class="muscle-card-badge">📅 30 Days</div>
+    <div class="muscle-card-tap">👆 Tap to Start</div>
+    <div class="muscle-card-content">
+      <span class="muscle-card-emoji">🔥</span>
+      <div class="muscle-card-name">Abs</div>
+      <div class="muscle-card-desc">Six pack core challenge</div>
+      <div class="muscle-card-tags">
+        <span class="muscle-tag">Plank</span>
+        <span class="muscle-tag">Crunches</span>
+        <span class="muscle-tag">V-Ups</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="muscle-card"
+    onclick="openModal('Back','🦅','Build a wide, powerful back','https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?w=800&q=80','back')">
+    <div class="muscle-card-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?w=800&q=80')"></div>
+    <div class="muscle-card-overlay"></div>
+    <div class="muscle-card-badge">📅 30 Days</div>
+    <div class="muscle-card-tap">👆 Tap to Start</div>
+    <div class="muscle-card-content">
+      <span class="muscle-card-emoji">🦅</span>
+      <div class="muscle-card-name">Back</div>
+      <div class="muscle-card-desc">Build a wide, powerful back</div>
+      <div class="muscle-card-tags">
+        <span class="muscle-tag">Pull-ups</span>
+        <span class="muscle-tag">Rows</span>
+        <span class="muscle-tag">Deadlift</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="muscle-card"
+    onclick="openModal('HIIT','⚡','High intensity interval training','https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80','hiit')">
+    <div class="muscle-card-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80')"></div>
+    <div class="muscle-card-overlay"></div>
+    <div class="muscle-card-badge">📅 30 Days</div>
+    <div class="muscle-card-tap">👆 Tap to Start</div>
+    <div class="muscle-card-content">
+      <span class="muscle-card-emoji">⚡</span>
+      <div class="muscle-card-name">HIIT</div>
+      <div class="muscle-card-desc">High intensity interval training</div>
+      <div class="muscle-card-tags">
+        <span class="muscle-tag">Burpees</span>
+        <span class="muscle-tag">Jump Squats</span>
+        <span class="muscle-tag">Sprints</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="muscle-card"
+    onclick="openModal('Cardio','🏃','Boost your endurance & stamina','https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=800&q=80','cardio')">
+    <div class="muscle-card-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=800&q=80')"></div>
+    <div class="muscle-card-overlay"></div>
+    <div class="muscle-card-badge">📅 30 Days</div>
+    <div class="muscle-card-tap">👆 Tap to Start</div>
+    <div class="muscle-card-content">
+      <span class="muscle-card-emoji">🏃</span>
+      <div class="muscle-card-name">Cardio</div>
+      <div class="muscle-card-desc">Boost your endurance & stamina</div>
+      <div class="muscle-card-tags">
+        <span class="muscle-tag">Running</span>
+        <span class="muscle-tag">High Knees</span>
+        <span class="muscle-tag">Jumping Jacks</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="muscle-card"
+    onclick="openModal('Yoga','🧘','Flexibility, balance & inner peace','https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&q=80','yoga')">
+    <div class="muscle-card-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&q=80')"></div>
+    <div class="muscle-card-overlay"></div>
+    <div class="muscle-card-badge">📅 30 Days</div>
+    <div class="muscle-card-tap">👆 Tap to Start</div>
+    <div class="muscle-card-content">
+      <span class="muscle-card-emoji">🧘</span>
+      <div class="muscle-card-name">Yoga</div>
+      <div class="muscle-card-desc">Flexibility, balance & inner peace</div>
+      <div class="muscle-card-tags">
+        <span class="muscle-tag">Sun Salutation</span>
+        <span class="muscle-tag">Warrior</span>
+        <span class="muscle-tag">Tree Pose</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="muscle-card"
+    onclick="openModal('Home Workout','🏠','No equipment needed','https://images.unsplash.com/photo-1616803689943-5601631c7fec?w=800&q=80','home')">
+    <div class="muscle-card-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1616803689943-5601631c7fec?w=800&q=80')"></div>
+    <div class="muscle-card-overlay"></div>
+    <div class="muscle-card-badge">📅 30 Days</div>
+    <div class="muscle-card-tap">👆 Tap to Start</div>
+    <div class="muscle-card-content">
+      <span class="muscle-card-emoji">🏠</span>
+      <div class="muscle-card-name">Home</div>
+      <div class="muscle-card-desc">No equipment needed</div>
+      <div class="muscle-card-tags">
+        <span class="muscle-tag">Push-ups</span>
+        <span class="muscle-tag">Plank</span>
+        <span class="muscle-tag">Burpees</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="muscle-card"
+    onclick="openModal('Full Body Burn','🔥','Total body workout challenge','https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80','fullbody')">
+    <div class="muscle-card-bg"
+      style="background-image:url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80')"></div>
+    <div class="muscle-card-overlay"></div>
+    <div class="muscle-card-badge">📅 30 Days</div>
+    <div class="muscle-card-tap">👆 Tap to Start</div>
+    <div class="muscle-card-content">
+      <span class="muscle-card-emoji">🔥</span>
+      <div class="muscle-card-name">Full Body</div>
+      <div class="muscle-card-desc">Total body workout challenge</div>
+      <div class="muscle-card-tags">
+        <span class="muscle-tag">Squats</span>
+        <span class="muscle-tag">Pull-ups</span>
+        <span class="muscle-tag">Deadlift</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ── LEVEL MODAL ── -->
+<div class="level-modal-backdrop" id="levelModal" onclick="closeModalOutside(event)">
+  <div class="level-modal">
+    <div class="modal-hero">
+      <div class="modal-hero-bg" id="modalBg"></div>
+      <div class="modal-hero-overlay"></div>
+      <div class="modal-hero-content">
+        <div class="modal-muscle-emoji" id="modalEmoji"></div>
+        <div class="modal-muscle-name" id="modalName"></div>
+        <div class="modal-muscle-sub" id="modalDesc"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-level-title">Choose Your Level</div>
+      <div class="level-btns">
+        <a href="#" class="level-btn beginner" id="btnBeginner">
+          <div class="level-btn-icon">🌱</div>
+          <div>
+            <div class="level-btn-name">Beginner</div>
+            <div class="level-btn-desc">New to training · Light intensity · Learn the basics</div>
+          </div>
+          <div class="level-btn-arrow">→</div>
+        </a>
+        <a href="#" class="level-btn intermediate" id="btnIntermediate">
+          <div class="level-btn-icon">⚡</div>
+          <div>
+            <div class="level-btn-name">Intermediate</div>
+            <div class="level-btn-desc">6+ months training · Moderate intensity · Push harder</div>
+          </div>
+          <div class="level-btn-arrow">→</div>
+        </a>
+        <a href="#" class="level-btn advanced" id="btnAdvanced">
+          <div class="level-btn-icon">🔥</div>
+          <div>
+            <div class="level-btn-name">Advanced</div>
+            <div class="level-btn-desc">2+ years training · High intensity · No mercy</div>
+          </div>
+          <div class="level-btn-arrow">→</div>
+        </a>
+      </div>
+      <button class="modal-close-btn" onclick="closeModal()">✕ Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openModal(name, emoji, desc, img, id) {
+    document.getElementById('modalBg').style.backgroundImage = "url('" + img + "')";
+    document.getElementById('modalEmoji').textContent = emoji;
+    document.getElementById('modalName').textContent = name;
+    document.getElementById('modalDesc').textContent = desc;
+    document.getElementById('btnBeginner').href = '/challenge/' + id + '/beginner';
+    document.getElementById('btnIntermediate').href = '/challenge/' + id + '/intermediate';
+    document.getElementById('btnAdvanced').href = '/challenge/' + id + '/advanced';
+    document.getElementById('levelModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('levelModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('levelModal')) closeModal();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+{% endblock %}

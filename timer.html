@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Timer{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h4 class="fw-bold mb-1">⏱️ Workout Timer</h4>
+  <p class="small mb-3">Track your rest and workout time</p>
+  <div class="ff-card mb-3 text-center py-5">
+    <div id="timerDisplay" class="ff-timer-display">00:00</div>
+    <div class="d-flex justify-content-center gap-3 mt-4">
+      <button id="startBtn" class="btn ff-btn-green px-5" onclick="toggleTimer()">▶ Start</button>
+      <button class="btn ff-btn-outline px-4" onclick="resetTimer()">↺ Reset</button>
+    </div>
+    <div id="milestoneMsg" class="ff-milestone mt-4 d-none"></div>
+  </div>
+  <div class="ff-card">
+    <div class="ff-ct">Preset Timers</div>
+    <div class="row g-2">
+      {% for label, secs, fmt in presets %}
+      <div class="col-6 col-md-4">
+        <div class="ff-preset" onclick="setPreset({{ secs }},'{{ label }}')">
+          <div class="small text-muted fw-semibold">{{ label }}</div>
+          <div class="ff-preset-time text-primary">{{ fmt }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  let totalSecs = 0, elapsed = 0, running = false, interval = null, isPreset = false;
+  function fmtTime(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function updateDisplay() { document.getElementById('timerDisplay').textContent = fmtTime(elapsed); }
+  function beep3Times() { const ctx = new (window.AudioContext || window.webkitAudioContext)(); let count = 0; function pb() { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = 800; o.connect(g); g.connect(ctx.destination); o.start(); g.gain.setValueAtTime(1, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2); o.stop(ctx.currentTime + 0.2); count++; if (count < 3) setTimeout(pb, 400); else setTimeout(() => ctx.close(), 500); } pb(); }
+  function toggleTimer() { if (running) { clearInterval(interval); running = false; document.getElementById('startBtn').textContent = '▶ Start'; document.getElementById('startBtn').className = 'btn ff-btn-green px-5'; } else { running = true; document.getElementById('startBtn').textContent = '⏸ Pause'; document.getElementById('startBtn').className = 'btn ff-btn-outline px-5'; interval = setInterval(() => { if (isPreset) { elapsed--; if (elapsed <= 0) { elapsed = 0; updateDisplay(); clearInterval(interval); running = false; beep3Times(); document.getElementById('startBtn').textContent = '▶ Start'; document.getElementById('startBtn').className = 'btn ff-btn-green px-5'; return; } } else { elapsed++; if (elapsed > 0 && elapsed % 60 === 0) { const m = document.getElementById('milestoneMsg'); m.textContent = Math.floor(elapsed / 60) + ' min complete! 🎉'; m.classList.remove('d-none'); setTimeout(() => m.classList.add('d-none'), 3000); } } updateDisplay(); }, 1000); } }
+  function resetTimer() { clearInterval(interval); running = false; elapsed = 0; totalSecs = 0; isPreset = false; updateDisplay(); document.getElementById('startBtn').textContent = '▶ Start'; document.getElementById('startBtn').className = 'btn ff-btn-green px-5'; document.getElementById('milestoneMsg').classList.add('d-none'); }
+  function setPreset(secs, label) { resetTimer(); totalSecs = secs; elapsed = secs; isPreset = true; updateDisplay(); }
+</script>
+{% endblock %}

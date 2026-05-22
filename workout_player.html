@@ -1,0 +1,381 @@
+<style>
+body {
+  background: linear-gradient(135deg, #0f0c29, #1a1040);
+  color: white;
+  font-family: 'Poppins', sans-serif;
+}
+
+.wp-container {
+  max-width: 420px;
+  margin: 40px auto;
+  padding: 20px;
+  text-align: center;
+}
+
+.wp-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.wp-gif {
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+.wp-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.wp-reps {
+  font-size: 16px;
+  color: #a5b4fc;
+  margin-bottom: 10px;
+}
+
+/* progress bar */
+.wp-progress-wrap {
+  margin-bottom: 16px;
+}
+.wp-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 5px;
+}
+.wp-progress-track {
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.wp-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #a78bfa);
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+/* buttons */
+.wp-btn {
+  padding: 10px 16px;
+  margin: 6px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.next { background: #6366f1; color: white; }
+.skip { background: #ef4444; color: white; }
+.rest { background: #22c55e; color: white; }
+
+/* counter */
+.counter {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.counter button {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: none;
+  background: #6366f1;
+  color: white;
+  font-size: 16px;
+}
+
+/* rest box */
+.rest-box {
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(34,197,94,0.1);
+  display: none;
+}
+
+/* completion overlay */
+.wp-complete-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(8,8,8,0.92);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 32px;
+}
+.wp-complete-overlay.show { display: flex; }
+.wp-complete-emoji { font-size: 4rem; margin-bottom: 16px; animation: popIn 0.5s ease; }
+.wp-complete-title { font-family: 'Bebas Neue', cursive; font-size: 3rem; letter-spacing: 3px; color: #ff4d1c; margin-bottom: 8px; }
+.wp-complete-sub { color: rgba(255,255,255,0.65); font-size: 0.95rem; margin-bottom: 24px; }
+.wp-complete-stats { display: flex; gap: 24px; justify-content: center; margin-bottom: 32px; }
+.wp-cs { text-align: center; }
+.wp-cs-num { font-family: 'Bebas Neue', cursive; font-size: 2.5rem; color: #ff4d1c; line-height: 1; }
+.wp-cs-lbl { font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.45); }
+.wp-complete-btn {
+  background: #ff4d1c;
+  color: white;
+  border: none;
+  padding: 14px 36px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+}
+@keyframes popIn { from{transform:scale(0)} to{transform:scale(1)} }
+</style>
+
+<!-- Completion Overlay -->
+<div class="wp-complete-overlay" id="completeOverlay">
+  <div class="wp-complete-emoji">🏆</div>
+  <div class="wp-complete-title">DAY COMPLETE!</div>
+  <div class="wp-complete-sub">Amazing work — you crushed today's workout!</div>
+  <div class="wp-complete-stats">
+    <div class="wp-cs">
+      <div class="wp-cs-num" id="overlayXP">0</div>
+      <div class="wp-cs-lbl">XP Earned</div>
+    </div>
+    <div class="wp-cs">
+      <div class="wp-cs-num" id="overlayStreak">0</div>
+      <div class="wp-cs-lbl">Day Streak 🔥</div>
+    </div>
+    <div class="wp-cs">
+      <div class="wp-cs-num" id="overlayExs">0</div>
+      <div class="wp-cs-lbl">Exercises</div>
+    </div>
+  </div>
+  <button class="wp-complete-btn" onclick="goToChallenge()">Back to Challenge →</button>
+</div>
+
+<div class="wp-container">
+  <div class="wp-card">
+
+    <!-- Progress bar -->
+    <div class="wp-progress-wrap">
+      <div class="wp-progress-label">
+        <span id="progressLabel">Exercise 1 of <span id="totalEx">?</span></span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="wp-progress-track">
+        <div class="wp-progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <img id="gif" src="{{ day_data.exercises[0].gif }}" class="wp-gif">
+
+    <div class="wp-title" id="name">{{ day_data.exercises[0].name }}</div>
+    <div class="wp-reps" id="reps">{{ day_data.exercises[0].reps }}</div>
+
+    <!-- reps control -->
+    <div id="repSection">
+      <div style="margin-bottom:10px;">
+        <b>Sets:</b> 3
+      </div>
+      <div class="counter">
+        <button onclick="changeReps(-1)">-</button>
+        <span id="repCount">10</span>
+        <button onclick="changeReps(1)">+</button>
+      </div>
+    </div>
+
+    <div id="timerSection" style="display:none;">
+      <h2 id="exerciseTimer">30s</h2>
+    </div>
+
+    <!-- rest section -->
+    <div class="rest-box" id="restBox">
+      ⏱ Rest: <span id="restTime">30</span>s
+      <br>
+      <button class="wp-btn rest" onclick="changeRest(10)">+10s</button>
+      <button class="wp-btn skip" onclick="skipRest()">Skip</button>
+    </div>
+
+    <button class="wp-btn next" onclick="nextExercise()">Next ➜</button>
+  </div>
+</div>
+
+<script>
+const exercises   = {{ day_data.exercises | tojson }};
+const MUSCLE      = "{{ muscle }}";
+const LEVEL       = "{{ level }}";
+
+let index         = 0;
+let baseRestTime  = 30;
+let currentTimer  = 30;
+let interval      = null;
+let exerciseTimer = null;
+
+// initialise progress bar total
+document.getElementById('totalEx').textContent = exercises.length;
+
+function updateProgress() {
+  const pct = Math.round(index / exercises.length * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent  = pct + '%';
+  document.getElementById('progressLabel').innerHTML  =
+    'Exercise ' + (index + 1) + ' of <span id="totalEx">' + exercises.length + '</span>';
+}
+
+function isTimeBased(reps) { return reps.includes(":"); }
+
+function updateUI() {
+  const ex = exercises[index];
+  document.getElementById("gif").src    = ex.gif;
+  document.getElementById("name").innerText = ex.name;
+  document.getElementById("reps").innerText = ex.reps;
+  updateProgress();
+
+  if (isTimeBased(ex.reps)) {
+    document.getElementById("repSection").style.display   = "none";
+    document.getElementById("timerSection").style.display = "block";
+    startExerciseTimer(ex.reps);
+  } else {
+    document.getElementById("repSection").style.display   = "block";
+    document.getElementById("timerSection").style.display = "none";
+    if (ex.reps.includes("x")) {
+      document.getElementById("repCount").innerText = ex.reps.replace("x","");
+    }
+  }
+  speak("Next exercise: " + ex.name);
+}
+
+function changeReps(val) {
+  let v = parseInt(document.getElementById("repCount").innerText) + val;
+  if (v < 1) v = 1;
+  document.getElementById("repCount").innerText = v;
+}
+
+function changeRest(val) {
+  currentTimer = Math.max(5, currentTimer + val);
+  document.getElementById("restTime").innerText = currentTimer;
+}
+
+function nextExercise() {
+  document.getElementById("restBox").style.display = "block";
+  currentTimer = baseRestTime;
+  document.getElementById("restTime").innerText = currentTimer;
+  startRestTimer();
+}
+
+function startRestTimer() {
+  if (interval) clearInterval(interval);
+  interval = setInterval(() => {
+    currentTimer--;
+    document.getElementById("restTime").innerText = currentTimer;
+    if (currentTimer <= 0) { clearInterval(interval); goNext(); }
+  }, 1000);
+}
+
+function skipRest() {
+  if (interval) clearInterval(interval);
+  goNext();
+}
+
+function goNext() {
+  document.getElementById("restBox").style.display = "none";
+  index++;
+  if (index >= exercises.length) {
+    // All exercises done — save progress then show overlay
+    completeWorkout();
+    return;
+  }
+  countdownAndStart(() => updateUI());
+}
+
+// ── COMPLETE WORKOUT ──────────────────────────────────────────
+// Called automatically when last exercise is finished.
+// Sends muscle + level so ONLY this challenge advances.
+function completeWorkout() {
+  const payload = exercises.map(ex => ({
+    name: ex.name,
+    sets: 3,
+    reps: ex.reps.startsWith('x') ? parseInt(ex.reps.slice(1)) : 10
+  }));
+
+  fetch('/complete-workout', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      exercises: payload,
+      source:    'challenge',
+      muscle:    MUSCLE,
+      level:     LEVEL
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      showCompletionOverlay(data);
+    } else {
+      // Still show overlay even if save failed, log the error
+      console.error('Save error:', data.error);
+      showCompletionOverlay({ xp_earned: 0, streak: 0, exercises: payload.length });
+    }
+  })
+  .catch(err => {
+    console.error('Network error:', err);
+    showCompletionOverlay({ xp_earned: 0, streak: 0, exercises: payload.length });
+  });
+}
+
+function showCompletionOverlay(data) {
+  speak("Workout completed. Great job!");
+  document.getElementById('overlayXP').textContent     = data.xp_earned  || 0;
+  document.getElementById('overlayStreak').textContent = data.streak      || 0;
+  document.getElementById('overlayExs').textContent    = data.exercises   || exercises.length;
+  document.getElementById('completeOverlay').classList.add('show');
+}
+
+function goToChallenge() {
+  window.location.href = '/challenge/' + MUSCLE + '/' + LEVEL;
+}
+
+// ── VOICE ────────────────────────────────────────────────────
+function speak(text) {
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.rate = 1; msg.pitch = 1; msg.volume = 1;
+  const voices = speechSynthesis.getVoices();
+  if (voices.length > 0)
+    msg.voice = voices.find(v => v.lang.includes('en')) || voices[0];
+  speechSynthesis.speak(msg);
+}
+
+// ── COUNTDOWN BEFORE NEXT ────────────────────────────────────
+function countdownAndStart(callback) {
+  let count = 3;
+  const run = () => {
+    if (count > 0) { speak(count.toString()); count--; setTimeout(run, 1000); }
+    else { speak("Go"); setTimeout(callback, 500); }
+  };
+  run();
+}
+
+// ── EXERCISE TIMER (for time-based reps like 00:30) ──────────
+function startExerciseTimer(timeStr) {
+  if (exerciseTimer) clearInterval(exerciseTimer);
+  let parts   = timeStr.split(":");
+  let seconds = parseInt(parts[0]) * 60 + parseInt(parts[1]);
+  document.getElementById("exerciseTimer").innerText = seconds + "s";
+  exerciseTimer = setInterval(() => {
+    seconds--;
+    document.getElementById("exerciseTimer").innerText = seconds + "s";
+    if (seconds <= 0) { clearInterval(exerciseTimer); speak("Done"); nextExercise(); }
+  }, 1000);
+}
+
+// Init
+updateUI();
+</script>

@@ -1,0 +1,419 @@
+{% extends "base.html" %}
+{% block title %}Activity Log — FitTrack Pro{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --fire:    #ff4d1c;
+  --gold:    #f5a623;
+  --dark:    #080808;
+  --charcoal:#111111;
+  --muted:   rgba(255,255,255,0.45);
+  --card-bg: rgba(255,255,255,0.04);
+  --border:  rgba(255,255,255,0.07);
+}
+
+.wk * { box-sizing: border-box; }
+.wk { font-family: 'Barlow', sans-serif; color: #fff; background: var(--dark); min-height: 100vh; }
+
+/* ── HERO ── */
+.wk-hero {
+  position: relative; min-height: 220px;
+  display: flex; align-items: flex-end; overflow: hidden;
+}
+.wk-hero-bg {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to right, rgba(8,8,8,0.97) 38%, rgba(8,8,8,0.55) 100%),
+    url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=1600&q=80') center/cover no-repeat;
+}
+.wk-hero-glow { position:absolute; inset:0; background:radial-gradient(ellipse at 80% 50%, rgba(255,77,28,0.1) 0%, transparent 60%); }
+.wk-hero-inner { position:relative; z-index:2; width:100%; padding:48px 48px 36px; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:24px; }
+.wk-eyebrow { font-family:'Barlow Condensed',sans-serif; font-size:0.72rem; font-weight:600; letter-spacing:4px; text-transform:uppercase; color:var(--fire); margin-bottom:10px; display:flex; align-items:center; gap:10px; animation:fadeUp 0.5s 0.1s both; }
+.wk-eyebrow::before { content:''; display:inline-block; width:24px; height:2px; background:var(--fire); }
+.wk-title { font-family:'Bebas Neue',cursive; font-size:clamp(2.8rem,5vw,4.5rem); line-height:0.9; letter-spacing:2px; animation:fadeUp 0.5s 0.2s both; }
+.wk-title span { color:var(--fire); }
+.wk-sub { font-family:'Barlow Condensed',sans-serif; font-size:0.85rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-top:10px; animation:fadeUp 0.5s 0.3s both; }
+
+/* session XP badge in hero */
+.wk-xp-badge {
+  animation:fadeUp 0.5s 0.35s both;
+  text-align:center;
+}
+.wk-xp-num { font-family:'Bebas Neue',cursive; font-size:3.5rem; line-height:1; color:var(--fire); }
+.wk-xp-lbl { font-family:'Barlow Condensed',sans-serif; font-size:0.7rem; letter-spacing:3px; text-transform:uppercase; color:var(--muted); }
+
+/* ── CATEGORY TABS ── */
+.wk-tabs {
+  display:flex; gap:2px;
+  background:var(--charcoal);
+  border-bottom:1px solid var(--border);
+  padding:0 48px;
+  overflow-x:auto;
+}
+.wk-tab {
+  font-family:'Barlow Condensed',sans-serif; font-size:0.78rem; font-weight:600;
+  letter-spacing:2px; text-transform:uppercase;
+  padding:16px 24px; color:var(--muted);
+  border:none; background:none; cursor:pointer;
+  border-bottom:2px solid transparent; transition:all 0.2s;
+  white-space:nowrap;
+}
+.wk-tab:hover { color:#fff; }
+.wk-tab.active { color:var(--fire); border-bottom-color:var(--fire); }
+
+/* ── MAIN LAYOUT ── */
+.wk-body { display:grid; grid-template-columns:1fr 420px; gap:2px; padding:2px; }
+.wk-left { display:flex; flex-direction:column; gap:2px; }
+.wk-right { display:flex; flex-direction:column; gap:2px; }
+
+/* ── CARD ── */
+.wk-card {
+  background:var(--card-bg); border:1px solid var(--border);
+  padding:28px; position:relative; overflow:hidden;
+  animation:fadeUp 0.5s both;
+}
+.wk-card::after { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--fire),transparent); opacity:0; transition:opacity 0.3s; }
+.wk-card:hover::after { opacity:1; }
+.wk-card-title { font-family:'Barlow Condensed',sans-serif; font-size:0.7rem; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--fire); margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+.wk-card-title::before { content:''; display:inline-block; width:14px; height:2px; background:var(--fire); }
+
+/* ── EXERCISE GRID ── */
+.wk-ex-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));
+  gap:8px;
+}
+.wk-ex-card {
+  cursor:pointer; border:1px solid var(--border);
+  background:rgba(255,255,255,0.03);
+  text-align:center; overflow:hidden;
+  transition:all 0.2s; position:relative;
+}
+.wk-ex-card:hover { transform:translateY(-3px); border-color:rgba(255,77,28,0.3); box-shadow:0 8px 24px rgba(0,0,0,0.3); }
+.wk-ex-card.selected { border-color:var(--fire); background:rgba(255,77,28,0.1); box-shadow:0 0 16px rgba(255,77,28,0.2); }
+.wk-ex-card.selected::after { content:'✓'; position:absolute; top:6px; right:8px; font-size:0.75rem; color:var(--fire); font-weight:700; }
+.wk-ex-img { width:100%; height:90px; object-fit:cover; display:block; background:#0a0a0a; }
+.wk-ex-name { font-family:'Barlow Condensed',sans-serif; font-size:0.72rem; font-weight:600; letter-spacing:0.5px; color:rgba(255,255,255,0.85); padding:8px 6px; line-height:1.3; }
+
+/* ── SETS/REPS ── */
+.wk-inputs { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px; }
+.wk-input-wrap label { font-family:'Barlow Condensed',sans-serif; font-size:0.68rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:6px; }
+.wk-input {
+  width:100%; background:rgba(255,255,255,0.05); border:1px solid var(--border);
+  color:#fff; padding:12px 16px;
+  font-family:'Bebas Neue',cursive; font-size:1.4rem; text-align:center;
+  outline:none; transition:border-color 0.2s;
+}
+.wk-input:focus { border-color:var(--fire); }
+
+/* XP preview */
+.wk-xp-preview {
+  display:none; margin-top:16px;
+  background:rgba(255,77,28,0.08); border:1px solid rgba(255,77,28,0.2);
+  padding:12px 16px;
+  font-family:'Bebas Neue',cursive; font-size:1.6rem; color:var(--fire);
+  text-align:center; letter-spacing:2px;
+}
+.wk-xp-preview.show { display:block; }
+
+/* submit button — same clip-path as landing */
+.wk-submit {
+  width:100%; margin-top:16px;
+  background:var(--fire); color:#fff; border:none;
+  padding:16px; cursor:pointer;
+  font-family:'Barlow Condensed',sans-serif; font-size:1rem; font-weight:700;
+  letter-spacing:3px; text-transform:uppercase;
+  clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);
+  transition:background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.wk-submit:hover { background:#ff6b42; transform:translateY(-2px); box-shadow:0 12px 32px rgba(255,77,28,0.35); }
+
+/* ── CAMERA CARD ── */
+.wk-cam-btn {
+  width:100%; background:var(--card-bg); border:1px solid var(--border);
+  color:rgba(255,255,255,0.7); padding:14px;
+  font-family:'Barlow Condensed',sans-serif; font-size:0.85rem; font-weight:600;
+  letter-spacing:2px; text-transform:uppercase; cursor:pointer;
+  clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+  transition:all 0.2s;
+}
+.wk-cam-btn:hover { background:rgba(255,77,28,0.1); border-color:rgba(255,77,28,0.3); color:#fff; }
+.wk-cam-btn.on { background:rgba(255,77,28,0.15); border-color:var(--fire); color:var(--fire); }
+
+/* ── LOG FILTER TABS ── */
+.wk-filter-row { display:flex; gap:8px; margin-bottom:20px; }
+.wk-filter-btn {
+  font-family:'Barlow Condensed',sans-serif; font-size:0.72rem; font-weight:600;
+  letter-spacing:2px; text-transform:uppercase;
+  padding:8px 18px; border:1px solid var(--border);
+  background:none; color:var(--muted); cursor:pointer;
+  clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+  transition:all 0.2s;
+}
+.wk-filter-btn:hover { color:#fff; border-color:rgba(255,255,255,0.2); }
+.wk-filter-btn.active { background:var(--fire); border-color:var(--fire); color:#fff; }
+
+/* ── LOG ITEMS ── */
+.wk-log-item {
+  display:flex; align-items:center; gap:14px;
+  padding:14px 0; border-bottom:1px solid var(--border);
+  transition:background 0.15s;
+}
+.wk-log-item:last-child { border-bottom:none; }
+.wk-log-item:hover { background:rgba(255,255,255,0.025); margin:0 -28px; padding-left:28px; padding-right:28px; }
+.wk-log-thumb { width:48px; height:48px; object-fit:cover; flex-shrink:0; border:1px solid var(--border); }
+.wk-log-name { font-family:'Barlow Condensed',sans-serif; font-size:0.92rem; font-weight:600; letter-spacing:0.5px; }
+.wk-log-meta { font-family:'Barlow Condensed',sans-serif; font-size:0.7rem; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-top:2px; }
+.wk-log-xp {
+  margin-left:auto; flex-shrink:0;
+  font-family:'Bebas Neue',cursive; font-size:1.1rem; color:var(--fire);
+  background:rgba(255,77,28,0.1); border:1px solid rgba(255,77,28,0.2);
+  padding:4px 12px;
+  clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+}
+
+/* session total row */
+.wk-session-total {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-top:16px; padding-top:16px;
+  border-top:1px solid var(--border);
+  font-family:'Barlow Condensed',sans-serif;
+}
+.wk-session-total-label { font-size:0.72rem; letter-spacing:3px; text-transform:uppercase; color:var(--muted); }
+.wk-session-total-xp { font-family:'Bebas Neue',cursive; font-size:1.6rem; color:var(--fire); }
+
+/* empty state */
+.wk-empty { text-align:center; padding:48px 20px; }
+.wk-empty-icon { font-size:3rem; margin-bottom:16px; opacity:0.3; }
+.wk-empty-text { font-family:'Barlow Condensed',sans-serif; font-size:0.85rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+
+/* alert */
+.wk-alert {
+  background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.25);
+  padding:14px 20px; margin:0 48px 2px;
+  font-family:'Barlow Condensed',sans-serif; font-size:0.85rem; font-weight:600;
+  letter-spacing:1px; color:#22c55e;
+  animation:fadeUp 0.4s both;
+}
+
+/* camera pip */
+.camera-pip {
+  position:fixed; bottom:24px; right:24px; width:200px; height:150px;
+  border:2px solid var(--fire); display:none; z-index:1000; overflow:hidden;
+  box-shadow:0 8px 32px rgba(255,77,28,0.3);
+}
+.camera-pip.active { display:block; }
+.camera-pip video { width:100%; height:100%; object-fit:cover; }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .wk-body { grid-template-columns:1fr; }
+  .wk-hero-inner { padding:72px 20px 28px; }
+  .wk-tabs { padding:0 20px; }
+  .wk-card { padding:20px; }
+}
+</style>
+
+<div class="wk">
+
+  <!-- HERO -->
+  <div class="wk-hero">
+    <div class="wk-hero-bg"></div>
+    <div class="wk-hero-glow"></div>
+    <div class="wk-hero-inner">
+      <div>
+        <div class="wk-eyebrow">Track Your Training</div>
+        <h1 class="wk-title">ACTIVITY<br><span>LOG</span></h1>
+        <p class="wk-sub">Log workouts · Earn XP · Build your streak</p>
+      </div>
+      {% if logs %}
+      <div class="wk-xp-badge">
+        <div class="wk-xp-num">+{{ logs|sum(attribute='xp_earned') }}</div>
+        <div class="wk-xp-lbl">Session XP Today</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- CATEGORY TABS -->
+  <div class="wk-tabs">
+    {% for cat in exercises %}
+    <button class="wk-tab {% if loop.first %}active{% endif %}" id="tab-{{ cat }}" onclick="switchCat('{{ cat }}')">
+      {% if cat == 'Gym' %}🏋️{% elif cat == 'Home' %}🏠{% elif cat == 'Yoga' %}🧘{% elif cat == 'Cardio' %}🏃{% elif cat == 'HIIT' %}⚡{% endif %}
+      {{ cat }}
+    </button>
+    {% endfor %}
+  </div>
+
+  <!-- SUCCESS ALERT -->
+  {% if msg %}
+  <div class="wk-alert">✓ {{ msg }}</div>
+  {% endif %}
+
+  <!-- BODY -->
+  <div class="wk-body">
+
+    <!-- LEFT: Log Form -->
+    <div class="wk-left">
+      <div class="wk-card" style="animation-delay:0.3s">
+        <div class="wk-card-title">Choose Exercise</div>
+        <form method="POST">
+          {% for cat, exlist in exercises.items() %}
+          <div class="wk-ex-grid" id="cat-{{ cat }}" style="{% if not loop.first %}display:none{% endif %}">
+            {% for ex in exlist %}
+            <label class="wk-ex-card">
+              <input type="radio" name="exercise" value="{{ ex.name }}" class="ex-radio" style="display:none" required />
+              <img class="wk-ex-img" src="{{ ex.gif }}" alt="{{ ex.name }}" loading="lazy"
+                onerror="this.onerror=null;this.src='/static/GIFs/squats.jpg'" />
+              <div class="wk-ex-name">{{ ex.name }}</div>
+            </label>
+            {% endfor %}
+          </div>
+          {% endfor %}
+
+          <div class="wk-inputs">
+            <div class="wk-input-wrap">
+              <label>Sets</label>
+              <input type="number" name="sets" value="3" min="1" max="20" class="wk-input" />
+            </div>
+            <div class="wk-input-wrap">
+              <label>Reps</label>
+              <input type="number" name="reps" value="10" min="1" max="100" class="wk-input" />
+            </div>
+          </div>
+
+          <div class="wk-xp-preview" id="xpPreview">⚡ +0 XP</div>
+
+          <button type="submit" class="wk-submit">💪 Log Workout</button>
+        </form>
+      </div>
+
+      <!-- Camera -->
+      <div class="wk-card" style="animation-delay:0.4s">
+        <div class="wk-card-title">Camera Verification</div>
+        <p style="font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;letter-spacing:1px;color:var(--muted);margin-bottom:16px;">Optional — turn on camera to verify your form</p>
+        <button class="wk-cam-btn" id="camToggle" onclick="toggleCamera()">📷 Turn On Camera</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: Today's Log -->
+    <div class="wk-right">
+      <div class="wk-card" style="animation-delay:0.35s">
+        <div class="wk-card-title">Today's Log</div>
+
+        <div class="wk-filter-row">
+          <button class="wk-filter-btn active" onclick="filterLogs('all')"     id="btn-all">📋 All</button>
+          <button class="wk-filter-btn"         onclick="filterLogs('workout')" id="btn-workout">🏋️ Workout</button>
+          <button class="wk-filter-btn"         onclick="filterLogs('yoga')"    id="btn-yoga">🧘 Yoga</button>
+        </div>
+
+        {% if logs %}
+        <div id="logContainer">
+          {% for log in logs %}
+          <div class="wk-log-item log-item"
+            data-type='{% if log.exercise in ["Sun Salutation","Downward Dog","Warrior Pose","Tree Pose","Cobra Pose","Child\'s Pose","Childs Pose"] %}yoga{% else %}workout{% endif %}'>
+            <img src="{{ gif_map.get(log.exercise, '/static/GIFs/squats.jpg') }}"
+              alt="{{ log.exercise }}" class="wk-log-thumb"
+              onerror="this.onerror=null;this.src='/static/GIFs/squats.jpg'" />
+            <div>
+              <div class="wk-log-name">{{ log.exercise }}</div>
+              <div class="wk-log-meta">{{ log.sets }} sets × {{ log.reps }} reps &nbsp;·&nbsp; {{ log.logged_at.strftime('%H:%M') }}</div>
+            </div>
+            <div class="wk-log-xp">+{{ log.xp_earned }} XP</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="wk-session-total">
+          <span class="wk-session-total-label">Session Total</span>
+          <span class="wk-session-total-xp">+{{ logs|sum(attribute='xp_earned') }} XP</span>
+        </div>
+        {% else %}
+        <div class="wk-empty">
+          <div class="wk-empty-icon">💪</div>
+          <div class="wk-empty-text">No workouts logged yet today<br>Start your first set!</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Camera PIP -->
+<div class="camera-pip" id="cameraPip">
+  <video id="camVideo" autoplay playsinline muted></video>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Category switcher (unchanged logic)
+function switchCat(cat) {
+  document.querySelectorAll('[id^="cat-"]').forEach(el => el.style.display = 'none');
+  document.getElementById('cat-' + cat).style.display = 'grid';
+  document.querySelectorAll('.wk-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + cat).classList.add('active');
+}
+
+// ── XP preview (unchanged logic)
+function updateXP() {
+  const s    = document.querySelector('.ex-radio:checked');
+  const sets = parseInt(document.querySelector('[name=sets]').value)  || 3;
+  const reps = parseInt(document.querySelector('[name=reps]').value) || 10;
+  const prev = document.getElementById('xpPreview');
+  if (s) {
+    prev.classList.add('show');
+    prev.innerText = '⚡ +' + (sets * reps * 2) + ' XP';
+  }
+}
+
+document.querySelectorAll('.ex-radio').forEach(r => {
+  r.addEventListener('change', function () {
+    document.querySelectorAll('.wk-ex-card').forEach(c => c.classList.remove('selected'));
+    this.closest('.wk-ex-card').classList.add('selected');
+    updateXP();
+  });
+});
+document.querySelectorAll('[name=sets],[name=reps]').forEach(i => i.addEventListener('input', updateXP));
+
+// ── Log filter (unchanged logic)
+function filterLogs(type) {
+  document.querySelectorAll('.log-item').forEach(l => {
+    l.style.display = (type === 'all' || l.dataset.type === type) ? 'flex' : 'none';
+  });
+  document.querySelectorAll('[id^="btn-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + type).classList.add('active');
+}
+
+// ── Camera (unchanged logic)
+let camStream = null;
+function toggleCamera() {
+  const pip = document.getElementById('cameraPip');
+  const vid = document.getElementById('camVideo');
+  const btn = document.getElementById('camToggle');
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+    pip.classList.remove('active');
+    btn.textContent = '📷 Turn On Camera';
+    btn.classList.remove('on');
+  } else {
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(s => {
+        camStream = s; vid.srcObject = s;
+        pip.classList.add('active');
+        btn.textContent = '📷 Turn Off Camera';
+        btn.classList.add('on');
+      })
+      .catch(e => alert('Camera access denied: ' + e.message));
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.title }}{% endblock %}
+{% block content %}
+<style>
+  .ch-hero {
+    position: relative;
+    min-height: 260px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+
+  .ch-hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('{{ meta.img }}');
+    background-size: cover;
+    background-position: center top;
+    transform: scale(1.05);
+    transition: transform 8s ease;
+  }
+
+  .ch-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.88) 100%);
+  }
+
+  .ch-hero-inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: 32px 24px 28px;
+    text-align: center;
+  }
+
+  .ch-subtitle {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .ch-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 7vw, 56px);
+    color: white;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .ch-title span {
+    color: var(--accent-color, #6366f1);
+  }
+
+  .ch-meta {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-bottom: 20px;
+    margin-top: 12px;
+  }
+
+  .ch-meta-item {
+    text-align: center;
+  }
+
+  .ch-meta-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30px;
+    color: white;
+    line-height: 1;
+  }
+
+  .ch-meta-lbl {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .ch-progress-bar-wrap {
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .ch-progress-track {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .ch-progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 1s ease;
+  }
+
+  .ch-progress-lbl {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.4);
+    margin-top: 6px;
+  }
+
+  /* Day cards */
+  .ch-days {
+    max-width: 700px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ch-day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+
+  .ch-day-card.active {
+    border-color: #6366f1;
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+  }
+
+  .ch-day-card.done {
+    border-color: rgba(34, 197, 94, 0.3);
+  }
+
+  .ch-day-card.locked {
+    opacity: 0.55;
+  }
+
+  .ch-day-header {
+    display: flex;
+    align-items: center;
+    padding: 16px 18px;
+    cursor: pointer;
+    gap: 14px;
+  }
+
+  .ch-day-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    color: #64748b;
+    text-transform: uppercase;
+    line-height: 1;
+    min-width: 32px;
+  }
+
+  .ch-day-num span {
+    display: block;
+    font-size: 28px;
+    color: var(--txt);
+  }
+
+  .ch-day-info {
+    flex: 1;
+  }
+
+  .ch-day-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--txt);
+  }
+
+  .ch-day-dur {
+    font-size: 12px;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+  }
+
+  .ch-day-bar {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 99px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+
+  .ch-day-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #6366f1, #a78bfa);
+  }
+
+  .ch-day-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ch-ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .ch-ring.locked-ring {
+    background: rgba(255, 255, 255, 0.06);
+    color: #475569;
+    font-size: 16px;
+  }
+
+  .ch-ring.done-ring {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22c55e;
+  }
+
+  .ch-ring.active-ring {
+    background: rgba(99, 102, 241, 0.2);
+    color: #6366f1;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .ch-continue-btn {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 24px;
+    font-weight: 700;
+    font-size: 13px;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  .ch-continue-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .ch-exercises {
+    padding: 0 18px 16px;
+    display: none;
+  }
+
+  .ch-ex-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ch-ex-item:last-child {
+    border-bottom: none;
+  }
+
+  .ch-ex-gif {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--card2);
+    flex-shrink: 0;
+  }
+
+  .ch-ex-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--txt);
+  }
+
+  .ch-ex-reps {
+    font-size: 12px;
+    color: #6366f1;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .ch-ex-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(99, 102, 241, 0.15);
+    color: #6366f1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .rest-day-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(249, 115, 22, 0.08);
+    border-radius: 8px;
+    margin-top: 4px;
+    color: #f97316;
+    font-size: 13px;
+    font-weight: 600;
+  }
+</style>
+
+<!-- HERO BANNER WITH PHOTO -->
+<div class="ch-hero">
+  <div class="ch-hero-bg"></div>
+  <div class="ch-hero-overlay"></div>
+  <div class="ch-hero-inner">
+    <div class="ch-subtitle">{{ meta.level }} · {{ meta.days }} Days</div>
+    <div class="ch-title">{{ meta.emoji }} <span style="color:{{ meta.color }}">{{ meta.title }}</span></div>
+    <p style="color:rgba(255,255,255,0.65);font-size:13px;margin-bottom:16px">{{ meta.desc }}</p>
+    <div class="ch-meta">
+      <div class="ch-meta-item">
+        <div class="ch-meta-num">{{ days_left }}</div>
+        <div class="ch-meta-lbl">Days Left</div>
+      </div>
+      <div class="ch-meta-item">
+        <div class="ch-meta-num">{{ total_pct }}%</div>
+        <div class="ch-meta-lbl">Complete</div>
+      </div>
+      <div class="ch-meta-item">
+        <div class="ch-meta-num">30</div>
+        <div class="ch-meta-lbl">Total Days</div>
+      </div>
+    </div>
+    <div class="ch-progress-bar-wrap">
+      <div class="ch-progress-track">
+        <div class="ch-progress-fill" style="width:{{ total_pct }}%;background:{{ meta.color }}"></div>
+      </div>
+      <div class="ch-progress-lbl"><span>0%</span><span>{{ total_pct }}% done</span><span>100%</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY LIST -->
+<div class="container py-4">
+  <div class="ch-days">
+    {% for d in challenge_days %}
+    {% set is_active = (d.day == current_day) %}
+    {% set is_done = (d.day < current_day) %} {% set is_locked=(d.day> current_day) %}
+      {% set is_rest = (d.duration is none) %}
+
+      <div class="ch-day-card {% if is_active %}active{% elif is_done %}done{% elif is_locked %}locked{% endif %}">
+
+        <div class="ch-day-header" onclick="toggleDay({{ d.day }})">
+          <div class="ch-day-num">
+            DAY <span>{{ d.day }}</span>
+          </div>
+          <div class="ch-day-info">
+            {% if is_rest %}
+            <div class="ch-day-title">☕ Rest Day</div>
+            <div class="ch-day-dur">Recovery & stretching</div>
+            {% else %}
+            <div class="ch-day-title">
+              {% if is_done %}✅ Completed{% elif is_active %}🔥 Today's Workout{% else %}Workout Day{% endif %}
+            </div>
+            <div class="ch-day-dur">⏱ {{ d.duration }} &nbsp;·&nbsp; {{ d.exercises|length }} exercises</div>
+            <div class="ch-day-bar">
+              <div class="ch-day-bar-fill"
+                style="width:{% if is_done %}100%{% elif is_active %}38%{% else %}0%{% endif %}"></div>
+            </div>
+            {% endif %}
+          </div>
+          <div class="ch-day-right">
+            {% if is_locked %}
+            <div class="ch-ring locked-ring">🔒</div>
+            {% elif is_done %}
+            <div class="ch-ring done-ring">✓</div>
+            {% elif is_rest %}
+            <div class="ch-ring" style="background:rgba(249,115,22,0.1);color:#f97316">😴</div>
+            {% else %}
+            <div class="ch-ring active-ring">38%</div>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if not is_locked and not is_rest and d.exercises %}
+        <div class="ch-exercises" id="day-{{ d.day }}">
+          {% if is_active or is_done %}
+          <button class="ch-continue-btn"
+            onclick="window.location.href='{{ url_for('workout_player', muscle=request.view_args['muscle'], level=request.view_args['level'], day=d.day) }}'">
+
+            {% if is_done %}
+            ▶ Start Again
+            {% else %}
+            ▶ Continue Workout
+            {% endif %}
+
+          </button>
+          {% endif %}
+          <div style="margin-top:12px">
+            {% for ex in d.exercises %}
+            <div class="ch-ex-item">
+              <div class="ch-ex-num">{{ loop.index }}</div>
+              <img class="ch-ex-gif" src="{{ ex.gif }}" alt="{{ ex.name }}" loading="lazy" />
+              <div>
+                <div class="ch-ex-name">{{ ex.name }}</div>
+                <div class="ch-ex-reps">{{ ex.reps }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% elif is_rest %}
+        <div class="ch-exercises" id="day-{{ d.day }}">
+          <div class="rest-day-badge">☕ Rest day — stretch, hydrate, recover!</div>
+        </div>
+        {% endif %}
+
+      </div>
+      {% endfor %}
+  </div>
+</div>
+
+<script>
+  function toggleDay(day) {
+    const el = document.getElementById('day-' + day);
+    if (!el) return;
+    el.style.display = el.style.display === 'block' ? 'none' : 'block';
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    const cur = document.getElementById('day-{{ current_day }}');
+    if (cur) cur.style.display = 'block';
+  });
+</script>
+{% endblock %}

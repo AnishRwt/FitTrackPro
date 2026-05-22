@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="FitTrack Pro - Track workouts, calories, weight. Build routines and reach fitness goals." />
+  <title>FitTrack Pro — {% block title %}Fitness Tracker{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Bebas+Neue&display=swap"
+    rel="stylesheet" />
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" />
+</head>
+
+<body>
+  {% if session.user_id %}
+  <nav class="ff-nav navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand ff-logo" href="{{ url_for('home') }}">FitTrack <span>Pro</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span style="color:white;font-size:22px">&#9776;</span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav me-auto gap-1 mt-2 mt-lg-0">
+          <li class="nav-item"><a class="nav-link ff-nav-link {% if request.endpoint=='home' %}active{% endif %}"
+              href="{{ url_for('home') }}">🏠 Home</a></li>
+          <li class="nav-item"><a class="nav-link ff-nav-link {% if request.endpoint=='workout' %}active{% endif %}"
+              href="{{ url_for('workout') }}">💪 Activity</a></li>
+          <li class="nav-item"><a class="nav-link ff-nav-link {% if request.endpoint=='calories' %}active{% endif %}"
+              href="{{ url_for('calories') }}">🔥 Calories</a></li>
+          <li class="nav-item"><a class="nav-link ff-nav-link {% if request.endpoint=='diet' %}active{% endif %}"
+              href="{{ url_for('diet') }}">🥗 Diet</a></li>
+          <li class="nav-item"><a
+              class="nav-link ff-nav-link {% if request.endpoint=='calendar_page' %}active{% endif %}"
+              href="{{ url_for('calendar_page') }}">📅 Calendar</a></li>
+          <li class="nav-item"><a class="nav-link ff-nav-link {% if request.endpoint=='timer' %}active{% endif %}"
+              href="{{ url_for('timer') }}">⏱️ Timer</a></li>
+          <li class="nav-item"><a
+              class="nav-link ff-nav-link {% if request.endpoint in ['challenges','challenge'] %}active{% endif %}"
+              href="{{ url_for('challenges') }}">🏆 Challenges</a></li>
+          <li class="nav-item"><a
+              class="nav-link ff-nav-link {% if request.endpoint=='workout_builder' %}active{% endif %}"
+              href="{{ url_for('workout_builder') }}">🏗️ Builder</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+          <div class="ff-ubadge">
+            <div class="ff-av">{{ session.user_name[0] }}</div>
+            <span class="ff-uname">{{ session.user_name.split(' ')[0] }}</span>
+          </div>
+          <a href="{{ url_for('logout') }}" class="ff-btn-logout">Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <div class="motivation-banner">
+    <div>
+      <h5 style="margin-bottom:4px">🔥 Stay Consistent, Stay Strong</h5>
+      <p style="opacity:0.8;margin:0;font-size:13px">Track your fitness journey daily</p>
+    </div>
+    <img
+      src="https://static.vecteezy.com/system/resources/thumbnails/068/909/594/small/powerful-back-workout-intense-fitness-training-gym-free-photo.jpg"
+      alt="Fitness" style="border-radius:50%;width:80px;height:80px;object-fit:cover" />
+  </div>
+  {% endif %}
+  <main>{% block content %}{% endblock %}</main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

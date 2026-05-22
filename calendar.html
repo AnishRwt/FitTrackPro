@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block content %}
+<div class="cal-hero">
+  <div class="cal-hero-inner">
+    <div class="cal-title">Fitness <span>Calendar</span></div>
+    <p class="cal-sub">Track your daily workout completion · Green = done · Red = missed</p>
+  </div>
+</div>
+<div class="container py-4">
+  <!-- Month Navigation -->
+  <div class="cal-nav">
+    <a href="{{ url_for('calendar_page', year=prev_year, month=prev_month) }}" class="cal-nav-btn">← Prev</a>
+    <div class="cal-month-label">{{ month_name }} {{ year }}</div>
+    <a href="{{ url_for('calendar_page', year=next_year, month=next_month) }}" class="cal-nav-btn">Next →</a>
+  </div>
+  <!-- Stats -->
+  <div class="cal-stats mb-4">
+    <div class="cal-stat-card">
+      <div class="cal-stat-num" style="color:var(--green)">{{ completed_count }}</div>
+      <div class="cal-stat-lbl">Completed</div>
+    </div>
+    <div class="cal-stat-card">
+      <div class="cal-stat-num" style="color:var(--red)">{{ missed_count }}</div>
+      <div class="cal-stat-lbl">Missed</div>
+    </div>
+    <div class="cal-stat-card">
+      <div class="cal-stat-num" style="color:var(--primary)">{{ streak }}</div>
+      <div class="cal-stat-lbl">Current Streak</div>
+    </div>
+    <div class="cal-stat-card">
+      <div class="cal-stat-num" style="color:var(--accent)">{{ completion_pct }}%</div>
+      <div class="cal-stat-lbl">This Month</div>
+    </div>
+  </div>
+  <!-- Calendar Grid -->
+  <div class="cal-grid">
+    <div class="cal-header-cell">Sun</div>
+    <div class="cal-header-cell">Mon</div>
+    <div class="cal-header-cell">Tue</div>
+    <div class="cal-header-cell">Wed</div>
+    <div class="cal-header-cell">Thu</div>
+    <div class="cal-header-cell">Fri</div>
+    <div class="cal-header-cell">Sat</div>
+    {% for day in calendar_days %}
+    {% if day.day == 0 %}
+    <div class="cal-cell empty"></div>
+    {% else %}
+    <div class="cal-cell {{ day.status }}">
+      <span>{{ day.day }}</span>
+      {% if day.can_toggle %}
+      <form method="POST" action="{{ url_for('calendar_toggle') }}" style="margin:0">
+        <input type="hidden" name="date" value="{{ day.date_str }}" />
+        <input type="hidden" name="action" value="{% if day.is_completed %}uncomplete{% else %}complete{% endif %}" />
+        <button type="submit" class="cal-toggle-btn {% if day.is_completed %}done{% endif %}">{% if day.is_completed %}✓
+          Done{% else %}Mark ✓{% endif %}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+  <!-- Legend -->
+  <div class="d-flex justify-content-center gap-4 mt-4">
+    <div class="d-flex align-items-center gap-2 small">
+      <div
+        style="width:16px;height:16px;border-radius:4px;background:rgba(34,197,94,0.2);border:1.5px solid rgba(34,197,94,0.4)">
+      </div><span style="color:var(--muted)">Completed</span>
+    </div>
+    <div class="d-flex align-items-center gap-2 small">
+      <div
+        style="width:16px;height:16px;border-radius:4px;background:rgba(239,68,68,0.15);border:1.5px solid rgba(239,68,68,0.3)">
+      </div><span style="color:var(--muted)">Missed</span>
+    </div>
+    <div class="d-flex align-items-center gap-2 small">
+      <div style="width:16px;height:16px;border-radius:4px;background:var(--primary)"></div><span
+        style="color:var(--muted)">Today</span>
+    </div>
+    <div class="d-flex align-items-center gap-2 small">
+      <div style="width:16px;height:16px;border-radius:4px;background:var(--card2)"></div><span
+        style="color:var(--muted)">Future</span>
+    </div>
+  </div>
+</div>
+{% endblock %}
